@@ -17,6 +17,9 @@ export interface PileSpec {
   /** Lowest logical y a card in this pile may reach; the fan compresses to fit. */
   maxY?: number;
   badge?: string;
+  /** Square stacks only: shift every `groupSize` cards right by `groupDx` (Spider's stock deals). */
+  groupSize?: number;
+  groupDx?: number;
   /** Accessible name for the empty slot. */
   label?: string;
 }
@@ -160,7 +163,10 @@ export class CardTable {
     const n = p.cards.length;
     const out: { x: number; y: number }[] = [];
     if (p.fan === 'none') {
-      for (let i = 0; i < n; i++) out.push({ x: p.x, y: p.y });
+      for (let i = 0; i < n; i++) {
+        const g = p.groupSize ? Math.floor(i / p.groupSize) * (p.groupDx ?? 0) : 0;
+        out.push({ x: p.x + g, y: p.y });
+      }
     } else if (p.fan === 'right3') {
       const firstShown = Math.max(0, n - 3);
       for (let i = 0; i < n; i++) out.push({ x: p.x + Math.max(0, i - firstShown) * this.o.fanRight, y: p.y });

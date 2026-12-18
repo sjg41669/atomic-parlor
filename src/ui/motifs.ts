@@ -62,7 +62,7 @@ export function tableDecor(phone: boolean): string {
   return `<div class="deco-layer" aria-hidden="true">` +
     deco(starburst(220, 'rgba(255,253,247,0.08)', 'rgba(255,253,247,0.08)', 'rgba(224,165,38,0.18)'), { left: -70, bottom: -110 }) +
     deco(starburst(230, 'rgba(255,253,247,0.07)', 'rgba(255,253,247,0.07)', 'rgba(217,81,44,0.2)'), { right: -90, bottom: -115 }) +
-    deco(atom(40, 'rgba(255,253,247,0.15)', 'rgba(217,81,44,0.2)', 'rgba(224,165,38,0.22)'), { right: 18, top: 18 }) +
+    deco(atom(30, 'rgba(255,253,247,0.15)', 'rgba(217,81,44,0.2)', 'rgba(224,165,38,0.22)'), { right: 12, top: 12 }) +
     deco(atom(34, 'rgba(255,253,247,0.12)', 'rgba(217,81,44,0.2)', 'rgba(224,165,38,0.2)'), { left: '50%', bottom: 60 }) +
     deco(twinkle(24, 'rgba(255,253,247,0.18)'), { left: 20, top: '42%' }) +
     deco(twinkle(30, 'rgba(224,165,38,0.25)'), { right: 22, top: '40%' }) +

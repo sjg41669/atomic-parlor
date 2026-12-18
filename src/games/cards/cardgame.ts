@@ -35,6 +35,10 @@ export interface CardRules<S> {
   /** Kicker on the win panel, e.g. "Klondike · Draw 3". */
   kicker: string;
   variants?: { heading: string; options: { label: string; active: boolean; apply: () => void }[] }[];
+  /** Extra menu entries that need the running game (e.g. FreeCell "Replay this deal"). */
+  menu?: (api: CardApi<S>) => { label: string; icon?: string; onClick: () => void }[];
+  /** Chip text that depends on the deal (e.g. "Deal #11982"). */
+  chipFor?(s: S): string;
   statDefs: { key: string; label: string }[];
   stats(s: S, seconds: number): Record<string, string>;
   create(seed: number | string): S;
@@ -56,12 +60,18 @@ export interface CardRules<S> {
   moveSound?(to: string, before: S, after: S): 'good' | 'chime' | 'tap';
 }
 
+export interface CardApi<S> {
+  state(): S;
+  newGame(seed?: number | string, confirm?: boolean): void;
+}
+
 export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: CardRules<S>, newSeedFn: () => number | string = newSeed): () => void {
   const phone = ctx.phone;
   const L = rules.layout(phone);
   let maxY = 2000;
   let selected: { pile: string; index: number } | null = null;
   let autoTimer = 0;
+  let autoPaused = false; // after Undo, don't immediately redo automatic moves
 
   const confirmNew = (fn: () => void) => {
     if (session.isStarted && !session.won && !ctx.daily) {
@@ -71,16 +81,22 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
     } else fn();
   };
 
+  const api: CardApi<S> = {
+    state: () => session.state,
+    newGame: (seed, confirm = true) => newGame(!confirm, seed),
+  };
   const variants = rules.variants?.map((g) => ({
     heading: g.heading,
     options: g.options.map<SheetOption>((op) => ({ label: op.label, active: op.active, onClick: () => confirmNew(op.apply) })),
-  }));
+  })) ?? [];
+  const extra = rules.menu?.(api) ?? [];
+  if (extra.length) variants.push({ heading: 'This game', options: extra.map((e) => ({ label: e.label, icon: e.icon ? icon(e.icon) : '', onClick: e.onClick })) });
 
   const shell: Shell = createShell(host, {
     title: rules.title,
     phone,
     chip: ctx.daily ? 'Daily' : rules.chip,
-    variants: ctx.daily ? undefined : variants,
+    variants: ctx.daily ? undefined : variants.length ? variants : undefined,
     stats: rules.statDefs,
     onBack: ctx.exit,
     actions: [
@@ -133,18 +149,20 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
     const st = rules.stats(s, session.seconds);
     for (const [k, v] of Object.entries(st)) shell.setStat(k, v);
     shell.setDisabled('undo', !session.canUndo);
+    if (rules.chipFor && !ctx.daily) shell.setChip(rules.chipFor(s));
     if (selected) table.ring([selected]);
     scheduleAuto();
   }
 
   function scheduleAuto() {
     clearTimeout(autoTimer);
-    if (!rules.autoStep || session.won) return;
+    if (!rules.autoStep || session.won || autoPaused) return;
     const next = rules.autoStep(session.state);
     if (!next) return;
     autoTimer = window.setTimeout(() => {
       const again = rules.autoStep!(session.state);
-      if (again) { sfx.good(); session.commit(again); }
+      // Automatic moves join the player's last move, so one Undo takes back both.
+      if (again) { sfx.good(); session.commit(again, false); }
     }, reducedMotion() ? 30 : 140);
   }
 
@@ -154,6 +172,7 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
     const next = rules.move(before, from, index, to);
     if (!next) return false;
     selected = null;
+    autoPaused = false;
     const snd = rules.moveSound?.(to, before, next) ?? (to.startsWith('f') ? 'good' : 'tap');
     sfx[snd]();
     shell.setMessage('');
@@ -168,6 +187,7 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
     const special = rules.tapPile?.(s, pile, index);
     if (special) {
       selected = null;
+      autoPaused = false;
       sfx.flip();
       session.commit(special);
       return;
@@ -199,6 +219,7 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
   function undo() {
     clearTimeout(autoTimer);
     selected = null;
+    autoPaused = true;
     if (session.undo()) { sfx.tap(); shell.setMessage(''); }
   }
 
@@ -215,13 +236,13 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
     shell.setMessage(`Hint: ${h.text}`);
   }
 
-  function newGame(force = false) {
+  function newGame(force = false, seed?: number | string) {
     const go = () => {
       clearTimeout(autoTimer);
       selected = null;
       shell.hideWin();
       shell.setMessage('');
-      session.newGame(rules.create(ctx.daily ? ctx.daily.seed : newSeedFn()));
+      session.newGame(rules.create(ctx.daily ? ctx.daily.seed : seed ?? newSeedFn()));
     };
     if (force) go();
     else confirmNew(go);
