@@ -103,6 +103,22 @@ onSettings(() => applyMotion());
 applyMotion();
 void render();
 
-if (import.meta.env.PROD) {
+// The Android app carries its files inside it, so it needs no offline helper; it handles the phone's Back button instead.
+const native = !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+if (native) {
+  document.documentElement.classList.add('is-app');
+  void import('@capacitor/app').then(({ App }) => {
+    void App.addListener('backButton', () => {
+      // Close an open menu or sheet first (they close on Escape), then go back a screen, then leave the app.
+      if (document.querySelector('.overlay')) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      } else if (location.hash.replace(/^#\/?/, '') !== '') {
+        back();
+      } else {
+        void App.exitApp();
+      }
+    });
+  });
+} else if (import.meta.env.PROD) {
   registerSW({ immediate: true });
 }

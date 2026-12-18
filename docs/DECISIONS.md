@@ -88,6 +88,9 @@ These are the choices made while building the first version. Some came from the 
 | 50 | Mahjong on an upright phone has a Zoom button that shows the board at twice the size (tiles about 47 px wide); slide with a finger to reach the ends. The setting is remembered. | Playable but tight at 23 px, per device testing. |
 | 51 | The Stats four-week strip starts with today at the top left and goes back in time in reading order. | Filling from the bottom right felt backwards in testing. |
 | 52 | Screens size to the part of the screen the browser leaves visible (dvh), so a browser bar at the bottom (Firefox on Android) no longer hides buttons. | Firefox keeps its address bar at the bottom. |
+| 53 | Android app: the web code wrapped with Capacitor, app ID io.github.sjg41669.atomicparlor, sideloaded for now. GitHub builds and signs it, because this PC has no Android tools. The signing key lives outside the repo (with a password file) and as two repo secrets. | Installing through Firefox was too fiddly; the same key lets a later Play Store version update sideloaded copies. |
+| 54 | In the app, the phone's Back button closes an open menu first, then goes back a screen, then leaves the app from the launcher. The offline helper is skipped, since the app carries its files. | Matches how Android apps behave. |
+| 55 | The website and the app keep separate saves and stats. | Android keeps each app's storage apart from the browser's. |
 
 ## Known issues to check on real devices
 

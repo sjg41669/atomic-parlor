@@ -16,3 +16,14 @@ node node_modules/vite/bin/vite.js build      # production build into dist/
 ```
 
 Design choices are listed in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Android app
+
+The same code is wrapped as an Android app with Capacitor (`android/` folder, `capacitor.config.json`).
+GitHub builds a signed APK on every push to `main` (workflow "Android app"); download it from the run's
+**Artifacts** section, copy it to the phone and open it to install.
+
+- App ID: `io.github.sjg41669.atomicparlor` (can never change).
+- Signing key: kept outside the repo in the "Atomic Parlor signing key" folder, and as the repo secrets
+  `AP_KEYSTORE_B64` and `AP_KEYSTORE_PASSWORD`. Every build must use this key, or a new copy won't install
+  over the old one. Use the same key when moving to the Play Store.

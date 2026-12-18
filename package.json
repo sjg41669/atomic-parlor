@@ -9,11 +9,17 @@
     "test": "node node_modules/vitest/vitest.mjs run"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@fontsource/josefin-sans": "^5.3.1",
     "@fontsource/righteous": "^5.3.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0"
   }
 }

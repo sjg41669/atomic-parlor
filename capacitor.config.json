@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.sjg41669.atomicparlor",
+  "appName": "Atomic Parlor",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#F2E6CF"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "LIGHT"
+    }
+  }
+}
