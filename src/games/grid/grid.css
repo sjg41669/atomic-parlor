@@ -1,0 +1,82 @@
+/* Grid games: Minesweeper, Nonograms, Sudoku. */
+.grid-panel { background: var(--cream); border: var(--border); border-radius: var(--radius-panel); padding: 20px; display: inline-block; }
+.grid { display: grid; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.gcell { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 7px; cursor: pointer; }
+.gcell.kbd { box-shadow: 0 0 0 3px var(--charcoal) !important; z-index: 2; }
+.grid:focus-visible { outline: none; }
+
+/* Minesweeper */
+.ms .gcell { font-family: var(--font-display); font-size: 17px; line-height: 1; }
+.ms .gcell.cov { background: var(--teal); box-shadow: inset 0 -3px 0 #1F6965; transition: transform var(--dur); }
+.ms .gcell.cov:active { transform: translateY(1px); }
+.ms .gcell.open { background: var(--paper); border: 1px solid #E5D7BC; cursor: default; }
+.ms .gcell.boom { background: var(--tomato); }
+.ms .gcell.wrong { background: var(--tint-tomato); }
+.ms .gcell.hint { box-shadow: 0 0 0 4px var(--mustard); z-index: 1; }
+.ms .n1 { color: var(--deep-teal); } .ms .n2 { color: #B5401F; } .ms .n3 { color: var(--charcoal); }
+.ms .n4 { color: var(--teal); } .ms .n5 { color: var(--red-suit); } .ms .n6 { color: var(--deep-teal); }
+.ms .n7, .ms .n8 { color: var(--charcoal); }
+.mine-dot { width: 52%; height: 52%; border-radius: 50%; background: var(--charcoal); position: relative; }
+.mine-dot::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: var(--paper); left: 20%; top: 20%; }
+
+/* Nonograms */
+.nono-wrap { display: grid; }
+.nono .gcell { border-radius: 3px; background: var(--paper); box-shadow: inset 0 0 0 1px #D9CBB0; }
+.nono .gcell.fill { background: var(--teal); box-shadow: none; border-radius: 6px; }
+.nono .gcell.cross::before, .nono .gcell.cross::after {
+  content: ''; position: absolute; width: 46%; height: 2px; background: #9C8E78; border-radius: 2px; transform: rotate(45deg);
+}
+.nono .gcell.cross::after { transform: rotate(-45deg); }
+.nono .gcell.hl { background: var(--row-highlight); }
+.nono .gcell.hl.fill { background: var(--teal); }
+.nono .gcell.cur { background: var(--mustard); }
+.nono .gcell.cur.fill { background: var(--mustard); box-shadow: inset 0 0 0 3px var(--teal); }
+.nono .gcell.box-r { margin-right: 2px; }
+.nono .gcell.box-b { margin-bottom: 2px; }
+.nono .gcell.hint { box-shadow: 0 0 0 3px var(--mustard); z-index: 1; }
+.clues-col { display: flex; align-items: flex-end; }
+.clue-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; font-family: var(--font-display); color: var(--charcoal); line-height: 1; padding-bottom: 6px; border-radius: 8px 8px 0 0; }
+.clue-row { display: flex; align-items: center; justify-content: flex-end; gap: 7px; font-family: var(--font-display); color: var(--charcoal); line-height: 1; padding-right: 8px; border-radius: 8px 0 0 8px; }
+.clue-col.done, .clue-row.done { opacity: .4; }
+.clue-col.hl, .clue-row.hl { background: var(--row-highlight); }
+.clue-col.cur, .clue-row.cur { background: var(--mustard); opacity: 1; }
+
+/* Sudoku */
+.sdk .gcell { background: var(--paper); box-shadow: inset 0 0 0 1px #D9CBB0; border-radius: 0; font-family: var(--font-display); font-size: 26px; color: var(--charcoal); }
+.sdk .gcell.box-r { border-right: 2px solid var(--charcoal); }
+.sdk .gcell.box-b { border-bottom: 2px solid var(--charcoal); }
+.sdk .gcell.peer { background: var(--row-highlight); }
+.sdk .gcell.same { background: var(--tint-mustard); }
+.sdk .gcell.sel { background: var(--mustard); }
+.sdk .gcell.user { color: var(--teal); }
+.sdk .gcell.bad { color: var(--tomato); }
+.sdk .gcell.hint { box-shadow: inset 0 0 0 3px var(--mustard); }
+.sdk .notes { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 100%; height: 100%; padding: 2px 3px; font-family: var(--font-body); font-weight: 700; font-size: 10px; color: var(--deep-teal); }
+.sdk .notes span { display: flex; align-items: center; justify-content: center; }
+.sdk-frame { background: var(--charcoal); padding: 2px; border-radius: 6px; }
+.sdk .grid { border-radius: 4px; overflow: hidden; }
+
+.numpad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; align-content: center; }
+.numpad .key {
+  height: 76px; border-radius: 18px; border: var(--border); background: var(--paper); font-family: var(--font-display); font-size: 32px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--charcoal); position: relative;
+}
+.numpad .key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--charcoal); }
+.numpad .key.spent { opacity: .35; }
+.numpad .key .left { position: absolute; right: 7px; bottom: 5px; font-family: var(--font-body); font-size: 11px; font-weight: 700; color: var(--deep-teal); }
+.numpad .wide { grid-column: span 3; display: flex; gap: 10px; margin-top: 2px; }
+.numpad .wide .btn { flex: 1; }
+.numrow { display: flex; gap: 4px; justify-content: center; }
+.numrow .key {
+  width: 38px; height: 52px; border-radius: 12px; border: var(--border); background: var(--paper); font-family: var(--font-display); font-size: 24px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 var(--charcoal); padding: 0;
+}
+.numrow .key:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--charcoal); }
+.numrow .key.spent { opacity: .35; }
+.numrow .key.is-on { background: var(--mustard); }
+
+/* Segmented toggle (phone Nonograms Cross/Fill) */
+.seg { display: inline-flex; border: 2px solid var(--paper); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { min-height: 40px; min-width: 76px; border-radius: 999px; border: none; background: transparent; color: var(--paper); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; }
+.seg button.on { background: var(--mustard); color: var(--charcoal); }
+.seg button.on svg { stroke: var(--charcoal); }

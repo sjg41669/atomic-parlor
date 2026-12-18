@@ -55,6 +55,10 @@ export interface WinOptions {
   onPlayAgain: () => void;
   onBack: () => void;
   playAgainLabel?: string;
+  /** Skip the fanfare (used for the Minesweeper loss panel). */
+  quiet?: boolean;
+  /** A third, secondary button (e.g. "Try this board again"). */
+  extra?: { label: string; icon: string; onClick: () => void };
 }
 
 export function createShell(host: HTMLElement, o: ShellOptions): Shell {
@@ -184,7 +188,7 @@ export function createShell(host: HTMLElement, o: ShellOptions): Shell {
       shell.hideWin();
       winEl = renderWin(w, o.phone);
       table.appendChild(winEl);
-      sfx.win();
+      if (!w.quiet) sfx.win();
       (winEl.querySelector('.btn-primary') as HTMLElement | null)?.focus();
     },
     hideWin() {
@@ -220,7 +224,13 @@ function renderWin(w: WinOptions, phone: boolean): HTMLElement {
   again.addEventListener('click', w.onPlayAgain);
   const back = h('button', { type: 'button', class: 'btn btn-cream' }, `${icon('back')}Back to games`);
   back.addEventListener('click', w.onBack);
-  btns.append(again, back);
+  btns.append(again);
+  if (w.extra) {
+    const x = h('button', { type: 'button', class: 'btn btn-cream' }, `${icon(w.extra.icon)}${esc(w.extra.label)}`);
+    x.addEventListener('click', w.extra.onClick);
+    btns.append(x);
+  }
+  btns.append(back);
   wrap.appendChild(panel);
   ov.appendChild(wrap);
   return ov;
@@ -287,7 +297,7 @@ export class GameTimer {
 export function fitBoard(
   wrap: HTMLElement,
   board: HTMLElement,
-  getSize: (availW: number, availH: number) => { w: number; h: number; pad?: number; maxScale?: number; valign?: 'top' | 'center' },
+  getSize: (availW: number, availH: number) => { w: number; h: number; pad?: number; maxScale?: number; valign?: 'top' | 'center'; bottom?: number },
   onFit?: (scale: number, logicalH: number) => void,
 ): () => void {
   const apply = () => {
@@ -296,9 +306,10 @@ export function fitBoard(
     if (!W || !H) return;
     const size = getSize(W, H);
     const pad = size.pad ?? 24;
-    const scale = Math.min((W - pad * 2) / size.w, (H - pad * 2) / size.h, size.maxScale ?? 1.25);
+    const bottom = size.bottom ?? 0;
+    const scale = Math.min((W - pad * 2) / size.w, (H - pad * 2 - bottom) / size.h, size.maxScale ?? 1.25);
     const left = (W - size.w * scale) / 2;
-    const top = size.valign === 'center' ? (H - size.h * scale) / 2 : pad;
+    const top = size.valign === 'center' ? Math.max(pad, (H - bottom - size.h * scale) / 2) : pad;
     board.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
     board.style.width = `${size.w}px`;
     board.style.height = `${size.h}px`;
