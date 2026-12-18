@@ -1,7 +1,8 @@
 import { mountCardGame, fmtScore, type CardRules } from './cardgame';
 import * as K from './klondike-rules';
 import { cardName } from './cards';
-import { pref, setPref } from '../../core/settings';
+import { pref, setPref, settings } from '../../core/settings';
+import { winnableDeal } from './klondike-solver';
 import { formatTime } from '../../core/dates';
 import type { PileSpec } from './table';
 import type { MountGame } from '../types';
@@ -22,7 +23,8 @@ export const mountKlondike: MountGame = (host, ctx) => {
     ] }],
     statDefs: [{ key: 'moves', label: 'Moves' }, { key: 'time', label: 'Time' }, { key: 'score', label: 'Score' }],
     stats: (s) => ({ moves: String(s.moves), score: fmtScore(s.score) }),
-    create: (seed) => K.deal(seed, draw),
+    // Draw 1 deals (and every daily) are checked by the solver so a win is always possible.
+    create: (seed) => (draw === 1 && (ctx.daily || settings().klondikeWinnable) ? winnableDeal(seed) : K.deal(seed, draw)),
     validate: (s) => Array.isArray(s?.tab) && s.tab.length === 7,
     layout: (phone) => phone
       ? { boardW: 366, minH: 86 + 68 * 2, cardW: 48, cardH: 68, downGap: 9, upGap: 21, fanRight: 13, pad: 10, maxScale: 1.6 }

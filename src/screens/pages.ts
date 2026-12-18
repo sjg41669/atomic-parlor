@@ -199,6 +199,7 @@ export const mountSettings: Mount = (host, phone, back, openThemes) => {
   const go = panel('Game options');
   go.appendChild(h('h3', {}, 'Cards'));
   go.appendChild(toggleRow('Tap to move', 'Tap a card to send it to the best spot. Dragging always works.', s.tapToMove, (v) => updateSettings({ tapToMove: v })));
+  go.appendChild(toggleRow('Winnable Klondike deals', 'Draw 1 deals are checked so a win is always possible. The daily is always winnable.', s.klondikeWinnable, (v) => updateSettings({ klondikeWinnable: v })));
   go.appendChild(h('h3', {}, 'Minesweeper'));
   go.appendChild(toggleRow('Long-press to flag', 'On touch screens, press and hold a square to flag it.', s.longPressFlag, (v) => updateSettings({ longPressFlag: v })));
   go.appendChild(h('h3', {}, 'Sudoku'));

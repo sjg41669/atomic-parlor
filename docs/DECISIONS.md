@@ -42,7 +42,7 @@ These are the choices made while building the first version. Some came from the 
 | 19 | Klondike uses Windows-style scoring (shown as Score). Draw 1 recycling costs 100; Draw 3 recycling is free for 3 passes, then costs 20. | Familiar scoring. |
 | 20 | Cards finish themselves when only face-up cards are left (Klondike) or when safe (FreeCell). Undo pauses the automatic moves. | Saves tedious clicks without fighting Undo. |
 | 21 | FreeCell uses the classic Microsoft numbered deals (1 to 1,000,000). "Choose a deal number" is in the menu. Deal 11982, the one known unsolvable deal, is skipped for random games and the daily. | Players know these deal numbers. |
-| 22 | Klondike deals are random and some can't be won (true of Klondike in general). | A solver for the daily is a possible later improvement. |
+| 22 | Draw 1 deals, and every daily, are checked by a solver so a win is always possible (it tries the next deal if it can't find a win in a fraction of a second). This can be turned off in Settings. Draw 3 deals are random and some can't be won. | Avoids impossible deals without making you wait. |
 | 23 | Spider won't deal a new row while a column is empty, with a message saying why. | Standard rule. |
 | 24 | Three card backs in Themes: Atomic teal (default), Tomato atom, Mustard burst. | The design had one back. These use the same palette and motifs. |
 
@@ -88,4 +88,4 @@ These are the choices made while building the first version. Some came from the 
 - Mahjong on a phone in portrait: the whole Turtle board fits on screen but tiles are small (about 23 px wide), the same as in the phone artboard. Landscape is much better. A zoom or a portrait layout could be added.
 - Spider on a phone uses small cards (from the artboard's sizes). Check whether they're easy enough to tap.
 - Long-press to flag in Minesweeper and drag-painting in Nonograms need checking on a real touch screen.
-- Klondike deals can be unwinnable (see 22).
+- Klondike Draw 3 deals can be unwinnable (see 22).

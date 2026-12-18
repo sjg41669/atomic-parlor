@@ -13,6 +13,8 @@ export interface Settings {
   cardBack: CardBack;
   /** Tap a card to send it to the best place automatically. */
   tapToMove: boolean;
+  /** Klondike Draw 1: only deal games the solver can win. */
+  klondikeWinnable: boolean;
   /** Minesweeper: long-press flags on touch screens. */
   longPressFlag: boolean;
   /** Sudoku: show mistakes immediately (counts towards the 3-mistake limit). */
@@ -32,6 +34,7 @@ const DEFAULTS: Settings = {
   dailyGames: GAMES.map((g) => g.id),
   cardBack: 'atomic',
   tapToMove: true,
+  klondikeWinnable: true,
   longPressFlag: true,
   sudokuMistakeLimit: true,
   sudokuAutoNotes: true,
