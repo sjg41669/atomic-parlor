@@ -82,10 +82,13 @@ These are the choices made while building the first version. Some came from the 
 | 44 | Sounds are soft synthesized "xylophone" chimes, made in code (no audio files). Sound can be turned off and the volume set in Settings. | Small, works offline. |
 | 45 | Animation follows the device's "reduce motion" setting, with an override in Settings (Match device / Less / Full). | Accessibility. |
 | 46 | Keyboard: Ctrl+Z or U undo, H hint, N new game, Esc back. Grid games support arrow keys and Enter/Space; Sudoku takes number keys, with N for notes (instead of new game) and Delete to erase; Mahjong S shuffles. | Desktop convenience. |
+| 47 | A phone held sideways (any screen wider than tall and at most 520 px high) gets its own layout: the top bar becomes a slim rail on the right, so the board gets almost the full height. Mahjong tiles go from about 23 px wide (upright) to about 29 px. | Mahjong's wide Turtle board needs the width; the computer layout's top bar used most of a sideways phone's height. |
+| 48 | Minesweeper keeps the phone-sized board when the phone is turned, laid on its side, so rotating mid-game keeps the same game. | Turning the phone shouldn't lose a game in progress. |
+| 49 | Mahjong shows a one-time "Turn your phone sideways for bigger tiles" tip on an upright phone. The app doesn't force rotation. | Forcing rotation only works on Android with the app installed, and turning the screen without asking feels abrupt. |
 
 ## Known issues to check on real devices
 
-- Mahjong on a phone in portrait: the whole Turtle board fits on screen but tiles are small (about 23 px wide), the same as in the phone artboard. Landscape is much better. A zoom or a portrait layout could be added.
+- Mahjong on a phone held upright: the whole Turtle board fits but tiles are small (about 23 px wide), as in the phone artboard. Held sideways they are about 29 px (see 47 and 49). A zoom button could still be added if upright play feels cramped.
 - Spider on a phone uses small cards (from the artboard's sizes). Check whether they're easy enough to tap.
 - Long-press to flag in Minesweeper and drag-painting in Nonograms need checking on a real touch screen.
 - Klondike Draw 3 deals can be unwinnable (see 22).

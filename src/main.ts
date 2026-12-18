@@ -11,14 +11,16 @@ import { GAMES, type GameId } from './core/catalog';
 import { dailyFor } from './core/daily';
 import { applyMotion, onSettings } from './core/settings';
 import { registerSW } from 'virtual:pwa-register';
+import { isCompact } from './ui/shell';
 
 const app = document.getElementById('app')!;
 let cleanup: (() => void) | null = null;
 let renderToken = 0;
 let depth = 0; // screens opened from inside the app, so Back can use history
 
+/** Phone layout: a narrow screen held upright. A phone held sideways gets the side-rail layout instead. */
 export function isPhone(): boolean {
-  return window.innerWidth < 760;
+  return window.innerWidth < 760 && !isCompact();
 }
 
 function go(hash: string) {
@@ -86,11 +88,13 @@ async function mountGame(id: GameId, phone: boolean, token: number, daily: boole
   cleanup = () => { stop(); host.remove(); };
 }
 
-let lastPhone = isPhone();
+// Redraw when the phone is turned (games keep their place: they save on every move).
+const layoutKey = () => `${isPhone()}${isCompact()}`;
+let lastLayout = layoutKey();
 window.addEventListener('resize', () => {
-  const p = isPhone();
-  if (p !== lastPhone) {
-    lastPhone = p;
+  const k = layoutKey();
+  if (k !== lastLayout) {
+    lastLayout = k;
     void render();
   }
 });

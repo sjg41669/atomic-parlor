@@ -290,6 +290,11 @@ export class GameTimer {
   static fmt = formatTime;
 }
 
+/** A phone held sideways: the desktop layout with a slim side rail (see styles.css). */
+export function isCompact(): boolean {
+  return window.innerWidth > window.innerHeight && window.innerHeight <= 520;
+}
+
 /**
  * Scales a fixed-size logical board to fit the table. Calls back with the scale and the
  * logical size actually available, so games can compress long card fans.
@@ -305,8 +310,9 @@ export function fitBoard(
     const H = wrap.clientHeight;
     if (!W || !H) return;
     const size = getSize(W, H);
-    const pad = size.pad ?? 24;
-    const bottom = size.bottom ?? 0;
+    const compact = isCompact();
+    const pad = compact ? Math.min(size.pad ?? 24, 8) : size.pad ?? 24;
+    const bottom = compact ? 0 : size.bottom ?? 0;
     const scale = Math.min((W - pad * 2) / size.w, (H - pad * 2 - bottom) / size.h, size.maxScale ?? 1.25);
     const left = (W - size.w * scale) / 2;
     const top = size.valign === 'center' ? Math.max(pad, (H - bottom - size.h * scale) / 2) : pad;

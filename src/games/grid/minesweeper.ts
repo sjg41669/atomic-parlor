@@ -1,7 +1,7 @@
 import { createFrame } from '../frame';
 import { GridView, type PressKind } from './gridview';
 import * as M from './minesweeper-rules';
-import { fitBoard } from '../../ui/shell';
+import { fitBoard, isCompact } from '../../ui/shell';
 import { pref, setPref, settings } from '../../core/settings';
 import { sfx } from '../../core/sound';
 import { formatTime } from '../../core/dates';
@@ -21,9 +21,15 @@ const FLAG_SVG = `<svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" 
 
 export const mountMinesweeper: MountGame = (host, ctx) => {
   const phone = ctx.phone;
+  // A phone held sideways plays the phone board turned on its side, so rotating keeps the same game.
+  const sideways = !phone && isCompact();
+  const small = phone || sideways;
   const diff: Diff = ctx.daily ? 'medium' : (pref('minesweeper.diff', 'medium') as Diff);
-  const [rows, cols, mines] = SIZES[diff][phone ? 'p' : 'd'];
-  const cell = phone ? 30 : 32;
+  const [rows, cols, mines] = SIZES[diff][small ? 'p' : 'd'];
+  const vRows = sideways ? cols : rows, vCols = sideways ? rows : cols;
+  const idx = (r: number, c: number) => (sideways ? c * cols + r : r * cols + c);
+  const at = (i: number): [number, number] => (sideways ? [i % cols, Math.floor(i / cols)] : [Math.floor(i / cols), i % cols]);
+  const cell = small ? 30 : 32;
   const gap = 3;
   let flagMode = false;
   let hintIdx = -1;
@@ -36,16 +42,16 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
     title: 'Minesweeper',
     chip: NAMES[diff],
     kicker: `Minesweeper · ${NAMES[diff]}`,
-    variant: `${diff}${phone ? '-p' : ''}`,
-    slotSuffix: phone ? '-p' : '',
+    variant: `${diff}${small ? '-p' : ''}`,
+    slotSuffix: small ? '-p' : '',
     variants: [{ heading: 'Difficulty', options: (Object.keys(SIZES) as Diff[]).map((d) => {
-      const [r, c, m] = SIZES[d][phone ? 'p' : 'd'];
+      const [r, c, m] = SIZES[d][small ? 'p' : 'd'];
       return { label: `${NAMES[d]} · ${c} × ${r}, ${m} mines`, active: d === diff, apply: choose(d) };
     }) }],
     statDefs: [{ key: 'left', label: 'Mines left' }, { key: 'time', label: 'Time' }],
     actions: ({ newGame }) => [
       { id: 'hint', label: 'Hint', icon: 'hint', onClick: () => showHint() },
-      ...(phone ? [{ id: 'flag', label: 'Flag mode', icon: 'flag', desktop: false, onClick: () => toggleFlagMode() }] : []),
+      ...(small ? [{ id: 'flag', label: 'Flag mode', icon: 'flag', onClick: () => toggleFlagMode() }] : []),
       newGame,
     ],
     create: (seed) => M.create(rows, cols, mines, seed),
@@ -63,12 +69,12 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
   const { shell, session } = frame;
 
   const grid = new GridView({
-    rows, cols, cell, gap, className: 'ms',
+    rows: vRows, cols: vCols, cell, gap, className: 'ms',
     longPress: () => settings().longPressFlag,
     render: (r, c, el) => {
       const s = session?.state;
       if (!s) return;
-      const i = r * cols + c;
+      const i = idx(r, c);
       const st = s.cell[i];
       const showMine = s.lost && s.mine?.[i];
       let cls = 'gcell';
@@ -97,9 +103,10 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
         el.className = [cls, ...keep].join(' ');
       }
       if (el.innerHTML !== html) el.innerHTML = html;
-      el.setAttribute('aria-label', `Row ${r + 1}, column ${c + 1}: ${label}`);
+      const [ar, ac] = at(i);
+      el.setAttribute('aria-label', `Row ${ar + 1}, column ${ac + 1}: ${label}`);
     },
-    onPress: (r, c, kind) => press(r * cols + c, kind),
+    onPress: (r, c, kind) => press(idx(r, c), kind),
   });
 
   const board = document.createElement('div');
@@ -109,8 +116,8 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
   panel.appendChild(grid.el);
   board.appendChild(panel);
   shell.boardWrap.appendChild(board);
-  const W = cols * cell + (cols - 1) * gap + 44;
-  const H = rows * cell + (rows - 1) * gap + 44;
+  const W = vCols * cell + (vCols - 1) * gap + 44;
+  const H = vRows * cell + (vRows - 1) * gap + 44;
   const stopFit = fitBoard(shell.boardWrap, board, () => ({ w: W, h: H, pad: phone ? 12 : 28, maxScale: phone ? 1.4 : 1.3, valign: 'center', bottom: phone ? 0 : 30 }));
 
   function press(i: number, kind: PressKind) {
@@ -167,7 +174,7 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
 
   function clearHint() {
     clearTimeout(hintTimer);
-    if (hintIdx >= 0) { const i = hintIdx; hintIdx = -1; grid.refresh([[Math.floor(i / cols), i % cols]]); }
+    if (hintIdx >= 0) { const i = hintIdx; hintIdx = -1; grid.refresh([at(i)]); }
   }
 
   function showHint() {
@@ -175,7 +182,7 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
     if (!h) return;
     clearHint();
     hintIdx = h.index;
-    grid.refresh([[Math.floor(h.index / cols), h.index % cols]]);
+    grid.refresh([at(h.index)]);
     const isWrongFlag = session.state.cell[h.index] === M.FLAG;
     shell.setMessage(
       isWrongFlag ? 'Hint: this flag is on a safe square.'
@@ -186,7 +193,7 @@ export const mountMinesweeper: MountGame = (host, ctx) => {
     hintTimer = window.setTimeout(clearHint, 4000);
   }
 
-  if (phone) shell.setActive('flag', false);
+  if (small) shell.setActive('flag', false);
   devHook('ms', { session });
   return () => {
     clearTimeout(hintTimer);

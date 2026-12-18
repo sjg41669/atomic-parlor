@@ -183,3 +183,41 @@ button.chip::after { content: ''; position: absolute; inset: -8px -4px; } /* big
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* ---------- Game shell: phone held sideways (wide but short) ----------
+   The top bar becomes a slim rail on the right so the board gets nearly the full height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .shell.desktop {
+    flex-direction: row-reverse; gap: 10px;
+    padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+  }
+  .shell.desktop .topbar {
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 10px;
+    width: 104px; flex: none; overflow-y: auto; overflow-x: hidden;
+  }
+  .shell.desktop .topbar-left { flex-direction: column; align-items: stretch; gap: 6px; }
+  .shell.desktop .topbar-left > .btn { font-size: 0; gap: 0; justify-content: center; min-height: 40px; padding: 6px; }
+  .shell.desktop .title { display: none; }
+  .shell.desktop .chip { align-self: center; font-size: 12px; padding: 3px 10px; }
+  .shell.desktop .topbar .stats { flex-direction: column; gap: 6px; }
+  .shell.desktop .topbar .stat .label { font-size: 9px; }
+  .shell.desktop .topbar .stat .val { font-size: 16px; }
+  .shell.desktop .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .shell.desktop .actions .btn {
+    flex-direction: column; gap: 2px; padding: 4px 2px; min-height: 50px; font-size: 10px; line-height: 1.1;
+    justify-content: center; text-align: center; border-radius: 14px; white-space: normal; min-width: 0;
+  }
+  .shell.desktop .actions .btn svg { width: 20px; height: 20px; }
+  .shell.desktop .table { border-radius: 20px; }
+  .shell.desktop .table-msg { bottom: 8px; font-size: 13px; }
+
+  /* Win panel and sheets: shorter so they fit the height. */
+  .win-overlay { padding: 8px; overflow-y: auto; align-items: flex-start; }
+  .win-wrap { width: 520px; }
+  .win-wrap > .deco { display: none; }
+  .win-panel { margin-top: 0; padding: 16px 24px; gap: 10px; border-radius: 24px; box-shadow: 0 6px 0 var(--charcoal); }
+  .win-panel h2 { font-size: 40px; }
+  .win-stats .val { font-size: 22px; }
+  .win-buttons .btn { font-size: 15px; min-height: 44px; padding: 8px 18px; }
+  .sheet { max-height: 94vh; padding: 16px 20px; }
+}

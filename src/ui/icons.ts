@@ -21,6 +21,7 @@ const P: Record<string, string> = {
   sound: '<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
   mute: '<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>',
   layers: '<path d="M12 2L2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
+  rotate: '<rect x="7" y="2" width="10" height="16" rx="2" transform="rotate(-30 12 10)"/><path d="M3 15a9 9 0 0 0 9 7"/><path d="M9 22l3 0 0-3"/>',
 };
 
 export function icon(name: keyof typeof P | string, size = 20, color = 'currentColor'): string {

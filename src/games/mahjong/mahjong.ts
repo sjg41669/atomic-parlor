@@ -7,11 +7,12 @@ import { atom, starburst, twinkle, C } from '../../ui/motifs';
 import { h, openSheet } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { devHook } from '../../core/dev';
+import { pref, setPref } from '../../core/settings';
 import type { MountGame } from '../types';
 
 const TW = 58, TH = 78; // step between tiles (tile is 56 × 76)
 const LX = -5, LY = -7; // shift per layer, so stacks read as raised
-const PAD = 30;
+const PAD = 18;
 const BOARD_W = 15 * TW + PAD * 2;
 const BOARD_H = 8 * TH + PAD * 2;
 
@@ -204,6 +205,17 @@ export const mountMahjong: MountGame = (host, ctx) => {
   }
 
   const stopFit = fitBoard(shell.boardWrap, board, () => ({ w: BOARD_W, h: BOARD_H, pad: phone ? 4 : 16, maxScale: 1.1, valign: 'center', bottom: phone ? 0 : 24 }));
+
+  // One-time tip on a phone held upright: the wide Turtle board gets bigger tiles sideways.
+  if (phone && innerHeight > innerWidth && !pref('mahjong.rotateTip', 0)) {
+    setPref('mahjong.rotateTip', 1);
+    const tip = h('div', { class: 'mj-tip', role: 'status' },
+      `${icon('rotate', 26, C.charcoal)}<span>Turn your phone sideways for bigger tiles.</span>`);
+    const ok = h('button', { type: 'button', class: 'btn btn-cream' }, 'Got it');
+    ok.addEventListener('click', () => tip.remove());
+    tip.appendChild(ok);
+    shell.table.appendChild(tip);
+  }
 
   devHook('mj', { session });
   return () => {
