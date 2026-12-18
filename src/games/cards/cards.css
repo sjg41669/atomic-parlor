@@ -1,0 +1,59 @@
+/* Playing cards. A card's font-size sets its scale: 16px at the artboard size
+   (120 px wide on desktop, 48 px wide on phone); everything inside is in em. */
+.card {
+  position: absolute; left: 0; top: 0;
+  background: var(--paper); border: 2px solid var(--charcoal); border-radius: .75em;
+  transition: transform var(--dur) ease-out, box-shadow var(--dur);
+  will-change: transform; cursor: pointer; touch-action: none;
+}
+.card.p { border-width: 1.5px; border-radius: .4375em; }
+.card .cc { position: absolute; left: .45em; top: .45em; display: flex; align-items: center; gap: .2em; font-size: 1.125em; line-height: 1; }
+.card .cc .cr { font-family: var(--font-display); font-size: 1.333em; line-height: 1; }
+.card .cm { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; justify-content: center; font-size: 3.5em; line-height: 1; }
+.card .cm svg, .card .cb svg { display: block; }
+/* J/Q/K circle: 64 px with a 40 px letter on desktop, 32/20 on phone. */
+.card .cf { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); line-height: 1; width: 1.6em; height: 1.6em; }
+.card .cm .cf { font-size: .7143em; }
+.card.p .cc { left: .22em; top: .22em; font-size: .6875em; gap: .12em; }
+.card.p .cc .cr { font-size: 1.364em; }
+.card .cb { position: absolute; left: 0; right: 0; bottom: .375em; display: flex; justify-content: center; font-size: 1.5em; line-height: 1; }
+.card .cb .cf { font-size: .833em; }
+
+.card.down { background: var(--card-back, var(--teal)); box-shadow: inset 0 0 0 .3125em var(--paper); overflow: hidden; }
+.card.p.down { box-shadow: inset 0 0 0 .1875em var(--paper); }
+.card.down .cbk { position: absolute; left: 50%; top: 50%; width: 60%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.card.p.down .cbk { width: 73%; }
+.card.down .ct { position: absolute; width: .8125em; height: .8125em; }
+.card.down .ct.tl { left: .625em; top: .625em; }
+.card.down .ct.br { right: .625em; bottom: .625em; }
+.card.p.down .ct { width: .375em; height: .375em; }
+.card.p.down .ct.tl { left: .25em; top: .25em; }
+.card.p.down .ct.br { right: .25em; bottom: .25em; }
+/* Very small backs (Spider phone): the twinkles would be specks, so drop them. */
+.card.tiny.down .ct { display: none; }
+
+.card.ring { box-shadow: 0 0 0 4px var(--mustard); }
+.card.p.ring { box-shadow: 0 0 0 3px var(--mustard); }
+.card.down.ring { box-shadow: inset 0 0 0 .3125em var(--paper), 0 0 0 4px var(--mustard); }
+.card.dragging { transition: none; cursor: grabbing; box-shadow: 0 10px 0 rgba(43,43,43,.25); }
+.card.p.dragging { box-shadow: 0 6px 0 rgba(43,43,43,.25); }
+
+.slot {
+  position: absolute; border: 2px dashed rgba(255,253,247,0.55); border-radius: .75em;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.slot.p { border-radius: .4375em; }
+.slot svg { width: 2.45em; height: 2.45em; }
+.slot.p svg { width: 1.05em; height: 1.05em; }
+.slot.ring { box-shadow: 0 0 0 4px var(--mustard); border-color: transparent; }
+.slot.stock-empty { border-style: solid; border-color: rgba(255,253,247,0.35); }
+.slot .recycle { color: rgba(255,253,247,0.55); }
+.slot .count {
+  position: absolute; bottom: -1.7em; left: 0; right: 0; text-align: center; color: rgba(255,253,247,.75);
+  font-size: .8em; font-weight: 600; white-space: nowrap;
+}
+.badge {
+  position: absolute; z-index: 999; pointer-events: none; min-width: 1.6em; height: 1.6em; padding: 0 .4em;
+  border-radius: 999px; background: var(--mustard); border: 2px solid var(--charcoal); color: var(--charcoal);
+  font-family: var(--font-display); font-size: 14px; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
