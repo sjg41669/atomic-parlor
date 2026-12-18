@@ -1,4 +1,5 @@
 // Shared controller for the three card games: shell, table, session, taps, hints, auto moves, win.
+import { dailyStreak } from '../../core/daily';
 import { createShell, fitBoard, type Shell } from '../../ui/shell';
 import { CardTable, type PileSpec } from './table';
 import { Session } from '../../core/session';
@@ -116,7 +117,7 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
     tap: (p, i) => onTap(p, i),
   });
 
-  const slot = ctx.daily ? 'daily' : rules.game;
+  const slot = ctx.daily ? `daily-${rules.game}` : rules.game;
   const session: Session<S> = new Session<S>({
     game: rules.game,
     slot,
@@ -135,7 +136,7 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
           kicker: ctx.daily ? `Daily challenge · ${rules.title}` : rules.kicker,
           stats: rules.winStats(session.state, secs),
           best,
-          streakText: `Win streak: ${res.streak} ${res.streak === 1 ? 'game' : 'games'}`,
+          streakText: ctx.daily ? dailyStreakText() : `Win streak: ${res.streak} ${res.streak === 1 ? 'game' : 'games'}`,
           onPlayAgain: () => (ctx.daily ? ctx.playRegular() : newGame(true)),
           playAgainLabel: ctx.daily ? 'Play a regular game' : 'Play again',
           onBack: ctx.exit,
@@ -270,3 +271,8 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
 }
 
 export const fmtScore = (n: number) => formatNumber(n);
+
+function dailyStreakText(): string {
+  const n = dailyStreak();
+  return `Daily streak: ${n} ${n === 1 ? 'day' : 'days'}`;
+}

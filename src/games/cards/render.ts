@@ -4,7 +4,7 @@
 import { C, starburst, twinkle, atom } from '../../ui/motifs';
 import type { Card, Suit } from './cards';
 import { isRed, RANK_NAMES } from './cards';
-import { settings } from '../../core/settings';
+import { settings, type CardBack } from '../../core/settings';
 
 export const SUIT_PATHS: Record<Suit, string> = {
   H: '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
@@ -37,8 +37,7 @@ export function faceHtml(c: Card, phone: boolean): string {
 const fill = (svg: string) => svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"');
 
 let backCache = { key: '', html: '' };
-export function backHtml(): string {
-  const style = settings().cardBack;
+export function backHtml(style: CardBack = settings().cardBack): string {
   if (backCache.key === style) return backCache.html;
   let art: string;
   if (style === 'tomato') art = atom(100, C.paper, C.mustard, C.teal);
@@ -50,7 +49,6 @@ export function backHtml(): string {
   return html;
 }
 
-export function backColour(): string {
-  const style = settings().cardBack;
+export function backColour(style: CardBack = settings().cardBack): string {
   return style === 'tomato' ? C.tomato : style === 'mustard' ? C.mustard : C.teal;
 }

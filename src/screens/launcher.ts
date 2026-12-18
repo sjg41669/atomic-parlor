@@ -21,8 +21,8 @@ const subtitle = (size: number) =>
   `<div class="ap-sub" style="font-size:${size}px">Cards ${twinkle(size - 3, C.tomato)} Tiles ${twinkle(size - 3, C.mustard)} Logic</div>`;
 
 function inProgress(id: GameId): boolean {
-  const s = load<{ started?: boolean } | null>(`game:${id}`, null);
-  return !!s?.started;
+  // Minesweeper keeps a separate phone board ("-p"), so check both slots.
+  return [`game:${id}`, `game:${id}-p`].some((k) => !!load<{ started?: boolean } | null>(k, null)?.started);
 }
 
 export function mountLauncher(host: HTMLElement, phone: boolean, nav: LauncherNav): () => void {

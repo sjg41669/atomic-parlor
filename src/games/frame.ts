@@ -1,4 +1,5 @@
 // Shared wiring for the grid and tile games: shell, session, new-game confirm, win panel, keys.
+import { dailyStreak } from '../core/daily';
 import { createShell, type Shell, type ShellAction } from '../ui/shell';
 import { Session } from '../core/session';
 import { formatTime } from '../core/dates';
@@ -76,7 +77,7 @@ export function createFrame<S>(host: HTMLElement, ctx: GameContext, o: FrameOpti
   const seedFn = o.newSeed ?? newSeed;
   const session: Session<S> = new Session<S>({
     game: o.game,
-    slot: (ctx.daily ? 'daily' : o.game) + (o.slotSuffix ?? ''),
+    slot: (ctx.daily ? `daily-${o.game}` : o.game) + (o.slotSuffix ?? ''),
     variant: ctx.daily ? 'daily' : o.variant,
     daily: ctx.daily?.date,
     create: () => o.create(ctx.daily ? ctx.daily.seed : seedFn()),
@@ -97,7 +98,7 @@ export function createFrame<S>(host: HTMLElement, ctx: GameContext, o: FrameOpti
           title: o.winTitle,
           stats: o.winStats(session.state, secs),
           best,
-          streakText: `Win streak: ${res.streak} ${res.streak === 1 ? 'game' : 'games'}`,
+          streakText: ctx.daily ? dailyStreakText() : `Win streak: ${res.streak} ${res.streak === 1 ? 'game' : 'games'}`,
           onPlayAgain: () => (ctx.daily ? ctx.playRegular() : newGame(true)),
           playAgainLabel: ctx.daily ? 'Play a regular game' : 'Play again',
           onBack: ctx.exit,
@@ -126,4 +127,9 @@ export function createFrame<S>(host: HTMLElement, ctx: GameContext, o: FrameOpti
       shell.destroy();
     },
   };
+}
+
+function dailyStreakText(): string {
+  const n = dailyStreak();
+  return `Daily streak: ${n} ${n === 1 ? 'day' : 'days'}`;
 }

@@ -1,0 +1,91 @@
+# Atomic Parlor: decisions log
+
+These are the choices made while building the first version. Some came from the handoff and your answers; the rest are Claude's decisions on items the design left open. Anything here can be changed. Mark the ones you want changed and say so.
+
+## Set up and hosting
+
+| # | Decision | Why |
+|---|----------|-----|
+| 1 | One web app (PWA) built with Vite and plain TypeScript, no framework. | Small, fast, works offline, installs on phones and computers from the browser. |
+| 2 | Hosted free on GitHub Pages from the public repo `atomic-parlor`. | Your choice ("Public with Pages"). The repo holds only code. The design canvas and the handoff stay off GitHub. |
+| 3 | Commits use your GitHub "noreply" address, not your Gmail. | Keeps your email out of a public repo. |
+| 4 | Fonts (Righteous, Josefin Sans and a tiny Noto Serif subset with only 中) are bundled with the app. | Offline play, and no calls to Google Fonts. |
+| 5 | Progress, stats and settings are saved in the browser on each device. No accounts, nothing sent anywhere. | From the handoff. It also means phone and computer keep separate progress. |
+| 6 | Phone layout is used when the window is narrower than 760 px; otherwise desktop. Rotating a phone to landscape switches to the desktop layout. | Matches the two sets of artboards. |
+
+## Daily challenge
+
+| # | Decision | Why |
+|---|----------|-----|
+| 7 | Settings has a tick box per game for the daily; all are ticked to start. At least one must stay ticked. | Your request: not everyone plays every game. |
+| 8 | The daily rotates through the 7 games in a fixed order, skipping unticked ones. Everyone with the same games ticked gets the same game and deal on the same day. | Fair and predictable; no server needed. |
+| 9 | Daily variants: Klondike Draw 1, Spider 2 suits, FreeCell (a numbered deal), Minesweeper Medium, Mahjong Turtle, Nonograms 10 × 10 picture, Sudoku Medium. | Middle difficulty so the daily suits most players. |
+| 10 | A missed day breaks the daily streak. The streak counts today if solved, or up to yesterday if today isn't done yet. | Usual daily-streak rule. |
+| 11 | Losing a daily (Minesweeper mine, Sudoku third mistake) offers "Try again" on the same board; there's no "new game" for a daily. | The daily is one fixed puzzle per day. |
+| 12 | Each game keeps its own daily save, separate from its regular game. | Switching games or settings mid-day can't mix saves up. |
+
+## Stats and streaks
+
+| # | Decision | Why |
+|---|----------|-----|
+| 13 | A game counts as "played" on its first move, not when opened. | Opening a game to look shouldn't count. |
+| 14 | Starting a new game while one is in progress counts as a loss and asks first ("this one counts as a loss"). Dailies never count as losses. | Keeps win rates honest. |
+| 15 | Win streak = regular games won in a row, per game. Best time and best score are kept per variant (for example Draw 1 and Draw 3 separately). | Times aren't comparable across variants. |
+| 16 | "New best time" only shows when it beats a previous record, not on the very first win. | A first win isn't a record broken. |
+| 17 | Stats page: daily streak, best daily streak, dailies solved, a 4-week strip of squares, then one card per game. "Reset all stats" is at the bottom with a confirmation. | No artboard for this screen. |
+
+## Cards (Klondike, Spider, FreeCell)
+
+| # | Decision | Why |
+|---|----------|-----|
+| 18 | Drag and drop, plus tap to move: tapping a card sends it to the best legal place. Tap to move can be turned off in Settings. | Easiest on phones. |
+| 19 | Klondike uses Windows-style scoring (shown as Score). Draw 1 recycling costs 100; Draw 3 recycling is free for 3 passes, then costs 20. | Familiar scoring. |
+| 20 | Cards finish themselves when only face-up cards are left (Klondike) or when safe (FreeCell). Undo pauses the automatic moves. | Saves tedious clicks without fighting Undo. |
+| 21 | FreeCell uses the classic Microsoft numbered deals (1 to 1,000,000). "Choose a deal number" is in the menu. Deal 11982, the one known unsolvable deal, is skipped for random games and the daily. | Players know these deal numbers. |
+| 22 | Klondike deals are random and some can't be won (true of Klondike in general). | A solver for the daily is a possible later improvement. |
+| 23 | Spider won't deal a new row while a column is empty, with a message saying why. | Standard rule. |
+| 24 | Three card backs in Themes: Atomic teal (default), Tomato atom, Mustard burst. | The design had one back. These use the same palette and motifs. |
+
+## Logic games
+
+| # | Decision | Why |
+|---|----------|-----|
+| 25 | Minesweeper sizes: Easy 9 × 9 with 10 mines; Medium 16 × 16 with 40; Hard 30 × 16 with 99. On phones Medium is 10 × 14 with 23 mines and Hard 12 × 20 with 45, so squares stay big enough to tap. | Matches the phone artboard (10 × 14). |
+| 26 | The first tap in Minesweeper is always safe and opens an area. Right-click or long-press flags; phones also get a Flag mode button. | Standard and friendly. |
+| 27 | Minesweeper hint: shows a square that logic proves safe or a mine. If nothing can be proved, it reveals a safe square and says so. | Avoids forced guessing. |
+| 28 | Losing at Minesweeper shows "Kaboom!" with "Try this board again" (same mines). | Lets you learn from the board. |
+| 29 | Nonograms: a pack of 50 hand-drawn 10 × 10 pictures, played in order. Each one is checked by the tests to be solvable by logic alone, with no guessing. The picture's name appears when solved. | The design shows "Puzzle 12 of 50". |
+| 30 | Nonograms also offers 5 × 5 and 15 × 15 random puzzles, also checked to be solvable by logic. | More variety. |
+| 31 | Nonograms: drag to fill a line; right-click crosses (phones use the Cross/Fill switch). The hint fills one square that logic proves, or fixes a wrong square. Auto-cross of finished lines is off by default (Settings). | Auto-cross gives too much away for some players. |
+| 32 | Sudoku has Easy, Medium, Hard and Expert. Each puzzle has exactly one solution and is graded by the techniques needed: Easy and Medium need only "singles", Hard needs pairs, Expert needs more. | Difficulty feels right rather than just fewer numbers. |
+| 33 | Sudoku shows wrong numbers in red and counts mistakes; three mistakes ends the game. The limit can be turned off in Settings. | From the artboard ("Mistakes 1 of 3"). |
+| 34 | Sudoku notes are cleared automatically from the row, column and box when you place a number (can be turned off). | Saves busywork. |
+| 35 | Sudoku hint explains the reason ("only 7 fits here", "the only place for a 4 in this row") and selects the square. | Teaches rather than just filling in. |
+
+## Mahjong
+
+| # | Decision | Why |
+|---|----------|-----|
+| 36 | Real Turtle layout: 144 tiles on 5 layers. | From the handoff. |
+| 37 | Every deal can be cleared. Deals are built backwards from a solved board, and the tests replay them to check. | Nothing is more annoying than an impossible deal. |
+| 38 | Tile set: dots, bamboo, a "numbers" suit (big tomato numeral, since only 中 is used from Chinese), winds N E S W, red dragon 中, green dragon as a teal atom, white dragon as a teal frame, 4 flowers (starbursts) and 4 seasons (twinkles). Any flower matches any flower; same for seasons. | The artboard shows dots, bamboo, winds, 中, the frame and starbursts. The rest were filled in with the same motifs. |
+| 39 | Shuffle rearranges the remaining tiles into a board that can still be cleared. It's unlimited; the win panel shows how many were used. | Friendly. |
+| 40 | When no matches are left, a sheet offers Shuffle, Undo or New game. | Clear next step. |
+| 41 | Tapping a blocked tile gives a little shake and explains the "free tile" rule. | Helps new players. |
+
+## Look and feel
+
+| # | Decision | Why |
+|---|----------|-----|
+| 42 | Phone launcher uses one-row tiles (icon, name, group), no tints. | Your approval of the open items. |
+| 43 | Stats, Settings and Themes screens were designed to match the rest: cream page, white panels with charcoal borders, Righteous headings, one decorative shape. | No artboards existed for them. |
+| 44 | Sounds are soft synthesized "xylophone" chimes, made in code (no audio files). Sound can be turned off and the volume set in Settings. | Small, works offline. |
+| 45 | Animation follows the device's "reduce motion" setting, with an override in Settings (Match device / Less / Full). | Accessibility. |
+| 46 | Keyboard: Ctrl+Z or U undo, H hint, N new game, Esc back. Grid games support arrow keys and Enter/Space; Sudoku takes number keys, with N for notes (instead of new game) and Delete to erase; Mahjong S shuffles. | Desktop convenience. |
+
+## Known issues to check on real devices
+
+- Mahjong on a phone in portrait: the whole Turtle board fits on screen but tiles are small (about 23 px wide), the same as in the phone artboard. Landscape is much better. A zoom or a portrait layout could be added.
+- Spider on a phone uses small cards (from the artboard's sizes). Check whether they're easy enough to tap.
+- Long-press to flag in Minesweeper and drag-painting in Nonograms need checking on a real touch screen.
+- Klondike deals can be unwinnable (see 22).
