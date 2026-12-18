@@ -5,6 +5,7 @@ import { esc, h, openSheet, type SheetOption } from './dom';
 import { formatTime } from '../core/dates';
 import { sfx } from '../core/sound';
 import { reducedMotion } from '../core/settings';
+import { hasHowTo, showHowTo, showHowToOnce } from './howto';
 
 export interface ShellAction {
   id: string;
@@ -21,6 +22,8 @@ export interface ShellAction {
 export interface ShellOptions {
   title: string;
   phone: boolean;
+  /** Game id, for the How to play sheet. */
+  game?: string;
   chip?: string;
   /** Options shown when the chip (desktop) or the ⋯ menu (phone) is opened. */
   variants?: { heading: string; options: SheetOption[] }[];
@@ -94,6 +97,11 @@ export function createShell(host: HTMLElement, o: ShellOptions): Shell {
     back.addEventListener('click', o.onBack);
     left.appendChild(back);
     left.appendChild(h('div', { class: 'title' }, `${atom(38)}<h1>${esc(o.title)}</h1>`));
+    if (o.game && hasHowTo(o.game)) {
+      const help = h('button', { type: 'button', class: 'btn help-btn', 'aria-label': 'How to play', title: 'How to play' }, icon('help'));
+      help.addEventListener('click', () => showHowTo(o.game!, o.title));
+      left.appendChild(help);
+    }
     if (o.chip !== undefined) {
       chipEl = h(o.variants?.length ? 'button' : 'div', { class: 'chip', type: 'button', title: o.variants?.length ? 'Change game options' : undefined }, esc(o.chip));
       if (o.variants?.length) chipEl.addEventListener('click', openVariants);
@@ -121,6 +129,7 @@ export function createShell(host: HTMLElement, o: ShellOptions): Shell {
     more.addEventListener('click', () => {
       const extra = o.actions.filter((a) => a.toolbar === false).map((a) => ({ label: a.label, icon: icon(a.icon), onClick: a.onClick }));
       const groups = [...(o.variants ?? [])];
+      if (o.game && hasHowTo(o.game)) extra.push({ label: 'How to play', icon: icon('help'), onClick: () => showHowTo(o.game!, o.title) });
       if (extra.length) groups.unshift({ heading: '', options: extra });
       groups.push({ heading: '', options: [{ label: 'Back to games', icon: icon('back'), onClick: o.onBack }] });
       openSheet(o.chip ? `${o.title} · ${o.chip}` : o.title, groups);
@@ -151,6 +160,7 @@ export function createShell(host: HTMLElement, o: ShellOptions): Shell {
   }
 
   host.appendChild(root);
+  if (o.game) showHowToOnce(o.game, o.title);
   let winEl: HTMLElement | null = null;
   let msgTimer = 0;
 

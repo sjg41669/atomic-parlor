@@ -84,11 +84,14 @@ These are the choices made while building the first version. Some came from the 
 | 46 | Keyboard: Ctrl+Z or U undo, H hint, N new game, Esc back. Grid games support arrow keys and Enter/Space; Sudoku takes number keys, with N for notes (instead of new game) and Delete to erase; Mahjong S shuffles. | Desktop convenience. |
 | 47 | A phone held sideways (any screen wider than tall and at most 520 px high) gets its own layout: the top bar becomes a slim rail on the right, so the board gets almost the full height. Mahjong tiles go from about 23 px wide (upright) to about 29 px. | Mahjong's wide Turtle board needs the width; the computer layout's top bar used most of a sideways phone's height. |
 | 48 | Minesweeper keeps the phone-sized board when the phone is turned, laid on its side, so rotating mid-game keeps the same game. | Turning the phone shouldn't lose a game in progress. |
-| 49 | Mahjong shows a one-time "Turn your phone sideways for bigger tiles" tip on an upright phone. The app doesn't force rotation. | Forcing rotation only works on Android with the app installed, and turning the screen without asking feels abrupt. |
+| 49 | Each game has a short "How to play" sheet (goal, steps, tips). It opens by itself the first time you open that game, then from the ? button (computer and sideways phone) or the ⋯ menu (upright phone). The Mahjong sheet's tips include "turn your phone sideways", replacing the earlier separate banner. | Not every player knows every game; one sheet beats two pop-ups. |
+| 50 | Mahjong on an upright phone has a Zoom button that shows the board at twice the size (tiles about 47 px wide); slide with a finger to reach the ends. The setting is remembered. | Playable but tight at 23 px, per device testing. |
+| 51 | The Stats four-week strip starts with today at the top left and goes back in time in reading order. | Filling from the bottom right felt backwards in testing. |
+| 52 | Screens size to the part of the screen the browser leaves visible (dvh), so a browser bar at the bottom (Firefox on Android) no longer hides buttons. | Firefox keeps its address bar at the bottom. |
 
 ## Known issues to check on real devices
 
-- Mahjong on a phone held upright: the whole Turtle board fits but tiles are small (about 23 px wide), as in the phone artboard. Held sideways they are about 29 px (see 47 and 49). A zoom button could still be added if upright play feels cramped.
+- Mahjong on a phone held upright: the whole Turtle board fits but tiles are small (about 23 px wide), as in the phone artboard. Held sideways they are about 29 px (see 47), and upright there is a Zoom button (see 50).
 - Spider on a phone uses small cards (from the artboard's sizes). Check whether they're easy enough to tap.
 - Long-press to flag in Minesweeper and drag-painting in Nonograms need checking on a real touch screen.
 - Klondike Draw 3 deals can be unwinnable (see 22).

@@ -96,6 +96,7 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
   const shell: Shell = createShell(host, {
     title: rules.title,
     phone,
+    game: rules.game,
     chip: ctx.daily ? 'Daily' : rules.chip,
     variants: ctx.daily ? undefined : variants.length ? variants : undefined,
     stats: rules.statDefs,

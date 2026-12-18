@@ -72,6 +72,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
       { id: 'undo', label: 'Undo', icon: 'undo', onClick: () => undo() },
       { id: 'shuffle', label: 'Shuffle', icon: 'shuffle', onClick: () => doShuffle() },
       { id: 'hint', label: 'Hint', icon: 'hint', onClick: () => showHint() },
+      ...(phone ? [{ id: 'zoom', label: 'Zoom', icon: 'zoom', desktop: false, onClick: () => setZoom(!zoomed) }] : []),
       { ...newGame, toolbar: false },
     ],
     create: (seed) => M.deal(seed),
@@ -204,18 +205,38 @@ export const mountMahjong: MountGame = (host, ctx) => {
     }, 500);
   }
 
-  const stopFit = fitBoard(shell.boardWrap, board, () => ({ w: BOARD_W, h: BOARD_H, pad: phone ? 4 : 16, maxScale: 1.1, valign: 'center', bottom: phone ? 0 : 24 }));
+  const fit = () => fitBoard(shell.boardWrap, board, () => ({ w: BOARD_W, h: BOARD_H, pad: phone ? 4 : 16, maxScale: 1.1, valign: 'center', bottom: phone ? 0 : 24 }));
+  let stopFit = fit();
 
-  // One-time tip on a phone held upright: the wide Turtle board gets bigger tiles sideways.
-  if (phone && innerHeight > innerWidth && !pref('mahjong.rotateTip', 0)) {
-    setPref('mahjong.rotateTip', 1);
-    const tip = h('div', { class: 'mj-tip', role: 'status' },
-      `${icon('rotate', 26, C.charcoal)}<span>Turn your phone sideways for bigger tiles.</span>`);
-    const ok = h('button', { type: 'button', class: 'btn btn-cream' }, 'Got it');
-    ok.addEventListener('click', () => tip.remove());
-    tip.appendChild(ok);
-    shell.table.appendChild(tip);
+  // Zoom (upright phone): the board at twice the size; slide it with a finger to reach the ends.
+  let zoomed = false;
+  const sizer = h('div', { class: 'mj-sizer' });
+  function setZoom(on: boolean) {
+    zoomed = on;
+    setPref('mahjong.zoom', on ? 1 : 0);
+    shell.setActive('zoom', on);
+    const wrap = shell.boardWrap;
+    stopFit();
+    wrap.classList.toggle('mj-zoomed', on);
+    if (!on) {
+      sizer.remove();
+      wrap.scrollTo(0, 0);
+      stopFit = fit();
+      return;
+    }
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const scale = Math.min((W - 8) / BOARD_W, (H - 8) / BOARD_H) * 2;
+    const pad = 12;
+    const w = BOARD_W * scale + pad * 2, hgt = BOARD_H * scale + pad * 2;
+    sizer.style.width = `${w}px`;
+    sizer.style.height = `${Math.max(hgt, H)}px`;
+    wrap.appendChild(sizer);
+    const top = Math.max(pad, (H - BOARD_H * scale) / 2);
+    board.style.transform = `translate(${pad}px, ${top}px) scale(${scale})`;
+    wrap.scrollLeft = (w - W) / 2;
+    stopFit = () => {};
   }
+  if (phone && pref('mahjong.zoom', 0)) requestAnimationFrame(() => setZoom(true));
 
   devHook('mj', { session });
   return () => {

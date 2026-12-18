@@ -66,7 +66,8 @@ export const mountStats: Mount = (host, phone, back) => {
     d.appendChild(nums);
     const strip = h('div', { class: 'ap-strip', role: 'list', 'aria-label': 'Last four weeks' });
     const today = todayKey();
-    for (let k = 27; k >= 0; k--) {
+    // Today first (top left), then back through the last four weeks in reading order.
+    for (let k = 0; k < 28; k++) {
       const date = addDays(today, -k);
       const r = days[date];
       const game = dailyFor(date).game;
@@ -76,7 +77,7 @@ export const mountStats: Mount = (host, phone, back) => {
       strip.appendChild(h('span', { class: `ap-day ${cls}`, role: 'listitem', title: label, 'aria-label': label }));
     }
     d.appendChild(strip);
-    d.appendChild(h('p', { class: 'ap-sub-text' }, 'Each square is one day. Solve the daily to keep the streak going; missing a day starts it again.'));
+    d.appendChild(h('p', { class: 'ap-sub-text' }, 'Each square is one day, starting with today at the top left. Solve the daily to keep the streak going; missing a day starts it again.'));
     body.appendChild(d);
 
     // One card per game.

@@ -67,6 +67,7 @@ export function createFrame<S>(host: HTMLElement, ctx: GameContext, o: FrameOpti
   const shell = createShell(host, {
     title: o.title,
     phone: ctx.phone,
+    game: o.game,
     chip: ctx.daily ? 'Daily' : o.chip,
     variants: ctx.daily || !variants.length ? undefined : variants,
     stats: o.statDefs,
