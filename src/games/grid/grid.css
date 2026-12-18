@@ -21,19 +21,14 @@
 
 /* Nonograms */
 .nono-wrap { display: grid; }
-.nono .gcell { border-radius: 3px; background: var(--paper); box-shadow: inset 0 0 0 1px #D9CBB0; }
-.nono .gcell.fill { background: var(--teal); box-shadow: none; border-radius: 6px; }
-.nono .gcell.cross::before, .nono .gcell.cross::after {
-  content: ''; position: absolute; width: 46%; height: 2px; background: #9C8E78; border-radius: 2px; transform: rotate(45deg);
-}
-.nono .gcell.cross::after { transform: rotate(-45deg); }
+.nono { background: var(--charcoal); }
+.nono .gcell { border-radius: 0; background: var(--paper); box-shadow: inset 1px 1px 0 #BFB09A; }
+.nono .gcell .f { position: absolute; inset: 3px; background: var(--teal); border-radius: 4px; }
 .nono .gcell.hl { background: var(--row-highlight); }
-.nono .gcell.hl.fill { background: var(--teal); }
 .nono .gcell.cur { background: var(--mustard); }
-.nono .gcell.cur.fill { background: var(--mustard); box-shadow: inset 0 0 0 3px var(--teal); }
 .nono .gcell.box-r { margin-right: 2px; }
 .nono .gcell.box-b { margin-bottom: 2px; }
-.nono .gcell.hint { box-shadow: 0 0 0 3px var(--mustard); z-index: 1; }
+.nono .gcell.hint { box-shadow: inset 0 0 0 3px var(--mustard); z-index: 1; }
 .clues-col { display: flex; align-items: flex-end; }
 .clue-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; font-family: var(--font-display); color: var(--charcoal); line-height: 1; padding-bottom: 6px; border-radius: 8px 8px 0 0; }
 .clue-row { display: flex; align-items: center; justify-content: flex-end; gap: 7px; font-family: var(--font-display); color: var(--charcoal); line-height: 1; padding-right: 8px; border-radius: 8px 0 0 8px; }
