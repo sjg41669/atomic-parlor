@@ -1,2 +1,214 @@
-import { stubGame } from '../stub';
-export const mountMahjong = stubGame('Mahjong');
+import { createFrame } from '../frame';
+import * as M from './mahjong-rules';
+import { fitBoard } from '../../ui/shell';
+import { sfx } from '../../core/sound';
+import { formatTime } from '../../core/dates';
+import { atom, starburst, twinkle, C } from '../../ui/motifs';
+import { h, openSheet } from '../../ui/dom';
+import { icon } from '../../ui/icons';
+import { devHook } from '../../core/dev';
+import type { MountGame } from '../types';
+
+const TW = 58, TH = 78; // step between tiles (tile is 56 × 76)
+const LX = -5, LY = -7; // shift per layer, so stacks read as raised
+const PAD = 30;
+const BOARD_W = 15 * TW + PAD * 2;
+const BOARD_H = 8 * TH + PAD * 2;
+
+const DOT_COLOURS = [C.teal, C.tomato];
+const FLOWER_CENTRES = [C.tomato, C.teal, C.charcoal, C.deepTeal];
+const SEASON_COLOURS = [C.teal, C.tomato, C.mustard, C.deepTeal];
+const NAMES: Record<string, string> = { wN: 'North wind', wE: 'East wind', wS: 'South wind', wW: 'West wind', rd: 'Red dragon', gd: 'Green dragon', wd: 'White dragon' };
+
+export function faceName(f: string): string {
+  if (NAMES[f]) return NAMES[f];
+  const n = f.slice(1);
+  return f[0] === 'd' ? `${n} of dots` : f[0] === 'b' ? `${n} of bamboo` : f[0] === 'n' ? `${n} of numbers` : f[0] === 'f' ? `Flower ${n}` : `Season ${n}`;
+}
+
+export function faceHtml(f: string): string {
+  const kind = f[0], n = Number(f.slice(1));
+  if (kind === 'd' && n) {
+    const size = n <= 4 ? 13 : n <= 6 ? 11 : 9;
+    const gap = n <= 4 ? 5 : 4;
+    const perRow = n === 1 ? 1 : n <= 4 ? 2 : n <= 6 ? 2 : 3;
+    const width = perRow * size + (perRow - 1) * gap;
+    const dots = Array.from({ length: n }, (_, k) => `<i style="width:${n === 1 ? 22 : size}px;height:${n === 1 ? 22 : size}px;background:${n === 1 ? C.tomato : DOT_COLOURS[k % 2]}"></i>`).join('');
+    return `<div class="mj-dots" style="gap:${gap}px;width:${n === 1 ? 22 : width}px">${dots}</div>`;
+  }
+  if (kind === 'b' && n) {
+    const tall = n <= 3 ? 30 : n <= 6 ? 22 : 15;
+    const perRow = n <= 3 ? n : n === 4 ? 2 : 3;
+    const width = perRow * 7 + (perRow - 1) * 4;
+    const bars = Array.from({ length: n }, (_, k) => `<i style="height:${tall}px;${n === 1 || (n === 5 && k === 4) || (n === 9 && k === 4) ? `background:${C.tomato}` : ''}"></i>`).join('');
+    return `<div class="mj-bams" style="width:${width}px">${bars}</div>`;
+  }
+  if (kind === 'n' && n) return `<div class="mj-num">${n}<b></b></div>`;
+  if (f === 'rd') return '<div class="mj-han">中</div>';
+  if (f === 'gd') return atom(40, C.teal, C.teal, C.mustard);
+  if (f === 'wd') return '<div class="mj-frame"></div>';
+  if (kind === 'w') return `<div class="mj-wind">${f[1]}</div>`;
+  if (kind === 'f') return starburst(40, C.mustard, C.mustard, FLOWER_CENTRES[n - 1]);
+  if (kind === 's') return twinkle(36, SEASON_COLOURS[n - 1]);
+  return '';
+}
+
+export const mountMahjong: MountGame = (host, ctx) => {
+  const phone = ctx.phone;
+  let sel = -1;
+  let hintPair: [number, number] | null = null;
+  let hintTimer = 0;
+  let stuckShown = false;
+
+  const frame = createFrame<M.MState>(host, ctx, {
+    game: 'mahjong',
+    title: 'Mahjong',
+    chip: 'Turtle',
+    kicker: 'Mahjong · Turtle',
+    variant: 'turtle',
+    statDefs: [{ key: 'left', label: 'Tiles left' }, { key: 'pairs', label: 'Open pairs' }, { key: 'time', label: 'Time' }],
+    actions: ({ newGame }) => [
+      { id: 'undo', label: 'Undo', icon: 'undo', onClick: () => undo() },
+      { id: 'shuffle', label: 'Shuffle', icon: 'shuffle', onClick: () => doShuffle() },
+      { id: 'hint', label: 'Hint', icon: 'hint', onClick: () => showHint() },
+      { ...newGame, toolbar: false },
+    ],
+    create: (seed) => M.deal(seed),
+    validate: (s) => Array.isArray(s?.face) && s.face.length === M.COUNT,
+    isWon: M.isWon,
+    stats: (s) => ({ left: String(M.tilesLeft(s)), pairs: String(M.openPairs(s).length) }),
+    winStats: (s, secs) => [
+      { label: 'Time', value: formatTime(secs) },
+      { label: 'Shuffles', value: String(s.shuffles) },
+    ],
+    onState: (_s, why) => {
+      if (why !== 'move') sel = -1;
+      if (why === 'new' || why === 'load') build();
+      else refresh();
+      checkStuck();
+    },
+    keys: { undo: () => undo(), hint: () => showHint(), other: (e) => { if (e.key === 's' || e.key === 'S') { doShuffle(); return true; } return false; } },
+  });
+  const { shell, session } = frame;
+
+  const board = h('div', { class: 'board' });
+  const area = h('div', { class: 'mj-board', style: `width:${BOARD_W}px;height:${BOARD_H}px` });
+  board.appendChild(area);
+  shell.boardWrap.appendChild(board);
+  let tiles: HTMLButtonElement[] = [];
+
+  function build() {
+    area.innerHTML = '';
+    tiles = M.LAYOUT.map((p, i) => {
+      const t = h('button', { type: 'button', class: `mj-tile${p.z ? ' up' : ''}` }) as HTMLButtonElement;
+      t.style.left = `${PAD + (p.x / 2) * TW + p.z * LX}px`;
+      t.style.top = `${PAD + (p.y / 2) * TH + p.z * LY}px`;
+      // Draw lower layers first, and within a layer right-to-left and bottom-to-top so sides overlap correctly.
+      t.style.zIndex = String(p.z * 1000 + (20 - p.y) * 40 + (40 - p.x));
+      t.addEventListener('click', () => press(i));
+      area.appendChild(t);
+      return t;
+    });
+    refresh();
+  }
+
+  function refresh() {
+    const s = session.state;
+    tiles.forEach((t, i) => {
+      const gone = s.gone[i];
+      t.classList.toggle('gone', gone);
+      t.classList.toggle('sel', i === sel);
+      t.classList.toggle('hint', !!hintPair && hintPair.includes(i));
+      if (t.dataset.face !== s.face[i]) { t.dataset.face = s.face[i]; t.innerHTML = faceHtml(s.face[i]); }
+      t.tabIndex = gone ? -1 : 0;
+      t.setAttribute('aria-label', `${faceName(s.face[i])}${M.isFree(s, i) ? '' : ', blocked'}`);
+      t.setAttribute('aria-pressed', String(i === sel));
+    });
+  }
+
+  function press(i: number) {
+    const s = session.state;
+    if (session.won || s.gone[i]) return;
+    clearHint();
+    if (!M.isFree(s, i)) {
+      sfx.bad();
+      const t = tiles[i];
+      t.classList.remove('blocked-shake');
+      void t.offsetWidth;
+      t.classList.add('blocked-shake');
+      shell.setMessage('That tile is blocked. A tile is free when nothing sits on it and one long side is open.');
+      return;
+    }
+    if (sel === i) { sel = -1; refresh(); return; }
+    if (sel >= 0 && M.matches(s.face[sel], s.face[i])) {
+      const n = M.remove(s, sel, i)!;
+      sel = -1;
+      session.commit(n);
+      if (!session.won) sfx.good();
+      return;
+    }
+    sel = i;
+    sfx.tap();
+    refresh();
+  }
+
+  function undo() {
+    clearHint();
+    sel = -1;
+    stuckShown = false;
+    if (session.undo()) sfx.tap();
+  }
+
+  function doShuffle() {
+    if (session.won) return;
+    clearHint();
+    const n = M.reshuffle(session.state, Date.now());
+    if (!n) { shell.setMessage('These tiles cannot be rearranged into a winnable board. Try Undo.'); return; }
+    sel = -1;
+    stuckShown = false;
+    session.commit(n);
+    build();
+    sfx.flip();
+    shell.setMessage('Tiles shuffled.');
+  }
+
+  function clearHint() {
+    clearTimeout(hintTimer);
+    if (hintPair) { hintPair = null; refresh(); }
+  }
+
+  function showHint() {
+    if (session.won) return;
+    const p = M.hint(session.state);
+    clearHint();
+    if (!p) { checkStuck(true); return; }
+    hintPair = p;
+    sel = -1;
+    refresh();
+    shell.setMessage(`Hint: match the two ${faceName(session.state.face[p[0]]).replace(/ \d$/, '').toLowerCase()} tiles.`);
+    hintTimer = window.setTimeout(clearHint, 4000);
+  }
+
+  function checkStuck(force = false) {
+    const s = session.state;
+    if (session.won || M.isWon(s) || M.openPairs(s).length) return;
+    if (stuckShown && !force) return;
+    stuckShown = true;
+    window.setTimeout(() => {
+      openSheet('No more matches', [{ options: [
+        { label: 'Shuffle the tiles', primary: true, icon: icon('shuffle'), onClick: () => doShuffle() },
+        { label: 'Undo the last match', icon: icon('undo'), onClick: () => undo() },
+        { label: 'New game', icon: icon('plus'), onClick: () => frame.newGame() },
+      ] }]);
+    }, 500);
+  }
+
+  const stopFit = fitBoard(shell.boardWrap, board, () => ({ w: BOARD_W, h: BOARD_H, pad: phone ? 4 : 16, maxScale: 1.1, valign: 'center', bottom: phone ? 0 : 24 }));
+
+  devHook('mj', { session });
+  return () => {
+    clearTimeout(hintTimer);
+    stopFit();
+    frame.destroy();
+  };
+};

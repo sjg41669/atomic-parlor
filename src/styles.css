@@ -84,14 +84,16 @@ button.chip::after { content: ''; position: absolute; inset: -8px -4px; } /* big
 /* ---------- Stats ---------- */
 .stats { display: flex; gap: 36px; }
 .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.stat .label { font-size: 12px; }
+.stat .label { font-size: 12px; white-space: nowrap; }
 .stat .val { font-family: var(--font-display); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
 
 /* ---------- Game shell: desktop ---------- */
 .shell { height: 100%; display: flex; flex-direction: column; }
 .shell.desktop { padding: 28px 40px 40px; gap: 24px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.topbar-left { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.topbar-left { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+.topbar .stats { flex-shrink: 1; min-width: 0; gap: clamp(16px, 2.5vw, 36px); }
+.actions { flex-shrink: 0; }
 .title { display: flex; align-items: center; gap: 10px; }
 .title h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1; white-space: nowrap; }
 .actions { display: flex; gap: 10px; }
