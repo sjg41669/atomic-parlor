@@ -75,3 +75,19 @@
 .seg button { min-height: 40px; min-width: 76px; border-radius: 999px; border: none; background: transparent; color: var(--paper); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; }
 .seg button.on { background: var(--mustard); color: var(--charcoal); }
 .seg button.on svg { stroke: var(--charcoal); }
+
+/* Sudoku layout */
+.sdk-desk { display: flex; align-items: center; gap: 40px; }
+.sdk-phone { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.sdk { background: var(--charcoal); border: 2px solid var(--charcoal); }
+.sdk .gcell { border-radius: 0; background: var(--paper); box-shadow: inset 1px 1px 0 #BFB09A; font-family: var(--font-display); color: var(--charcoal); }
+.sdk .gcell.box-r { margin-right: 2px; }
+.sdk .gcell.box-b { margin-bottom: 2px; }
+.sdk .gcell.user { color: var(--deep-teal); }
+.sdk .gcell.bad { color: var(--tomato); }
+.sdk .gcell.sel { background: var(--mustard); }
+.sdk-desk .sdk .gcell { font-size: 30px; }
+.sdk-desk .sdk .notes { font-size: 12px; color: #5A534C; }
+.sdk-phone .sdk .gcell { font-size: 20px; }
+.sdk-phone .sdk .notes { font-size: 8px; padding: 1px; color: #5A534C; }
+.sdk-phone .numrow { gap: 2px; }
