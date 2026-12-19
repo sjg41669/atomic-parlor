@@ -98,6 +98,8 @@ These are the choices made while building the first version. Some came from the 
 | 60 | Layouts smaller than 144 tiles use a random set of whole groups of four faces. Turtle deals are exactly the same as before. | Keeps each face in fours, and keeps saved games and seeds working. |
 | 61 | The Mahjong daily uses the player's chosen layout, and the launcher banner names it. Zoom is shown only for the wide layouts (Turtle, Bridge, Twin Pyramids) on a phone held upright. | The daily is played on the player's own device, so it should be comfortable there; the phone layouts don't need Zoom. |
 | 62 | On a computer, when the window is too narrow for the title, stats and buttons on one line, the buttons move to a second line. | They used to slide under the stats (Mahjong at about 1280 px wide with a long layout name, and every game near 1024 px). |
+| 63 | Mahjong tiles in a row now touch, and each is drawn over its left and upper neighbours, so a tile's orange-and-black side shows only where the space beside or below it is empty. | Every tile used to show a side, so tiles packed against each other looked raised and free; a tester kept tapping blocked tiles because of it. |
+| 64 | A Mahjong option, Blocked tiles: Dimmed (easier), greys the tiles that can't be taken. Off by default. | Many Mahjong apps offer it; spotting free tiles is part of the challenge, so it is a choice. |
 
 ## Known issues to check on real devices
 

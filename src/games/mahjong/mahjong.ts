@@ -11,7 +11,7 @@ import { devHook } from '../../core/dev';
 import { pref, setPref } from '../../core/settings';
 import type { MountGame } from '../types';
 
-const TW = 58, TH = 78; // step between tiles (tile is 56 × 76)
+const TW = 58, TH = 78; // step between tiles; tiles are the same size, so a row's tiles touch
 const LX = -5, LY = -7; // shift per layer, so stacks read as raised
 const PAD = 18;
 
@@ -69,6 +69,8 @@ export const mountMahjong: MountGame = (host, ctx) => {
   // Zoom helps only the wide boards on a phone held upright.
   const canZoom = phone && L.cols > 9;
   const choose = (id: LayoutId) => () => { setPref('mahjong.layout', id); ctx.reload(); };
+  const dim = pref<number>('mahjong.dim', 0) === 1;
+  const setDim = (on: boolean) => () => { setPref('mahjong.dim', on ? 1 : 0); ctx.reload(); };
   let sel = -1;
   let hintPair: [number, number] | null = null;
   let hintTimer = 0;
@@ -84,7 +86,10 @@ export const mountMahjong: MountGame = (host, ctx) => {
     slotSuffix: layoutId === 'turtle' ? '' : `-${layoutId}`,
     variants: [{ heading: 'Layout', options: LAYOUTS.map((l) => ({
       label: `${l.name} · ${l.note}`, active: l.id === layoutId, keep: true, apply: choose(l.id),
-    })) }],
+    })) }, { heading: 'Blocked tiles', options: [
+      { label: 'Look like the others', active: !dim, keep: true, apply: setDim(false) },
+      { label: 'Dimmed (easier)', active: dim, keep: true, apply: setDim(true) },
+    ] }],
     statDefs: [{ key: 'left', label: 'Tiles left' }, { key: 'pairs', label: 'Open pairs' }, { key: 'time', label: 'Time' }],
     actions: ({ newGame }) => [
       { id: 'undo', label: 'Undo', icon: 'undo', onClick: () => undo() },
@@ -117,14 +122,17 @@ export const mountMahjong: MountGame = (host, ctx) => {
   shell.boardWrap.appendChild(board);
   let tiles: HTMLButtonElement[] = [];
 
+  const baseZ = (p: M.Pos) => p.z * 2000 + p.y * 40 + p.x;
+
   function build() {
     area.innerHTML = '';
     tiles = L.pos.map((p, i) => {
       const t = h('button', { type: 'button', class: `mj-tile${p.z ? ' up' : ''}` }) as HTMLButtonElement;
       t.style.left = `${PAD + (p.x / 2) * TW + p.z * LX}px`;
       t.style.top = `${PAD + (p.y / 2) * TH + p.z * LY}px`;
-      // Draw lower layers first, and within a layer right-to-left and bottom-to-top so sides overlap correctly.
-      t.style.zIndex = String(p.z * 1000 + (20 - p.y) * 40 + (40 - p.x));
+      // Lower layers first; within a layer left-to-right and top-to-bottom, so each tile covers the side
+      // of its left and upper neighbours and a side shows only where the space next to it is empty.
+      t.style.zIndex = String(baseZ(p));
       t.addEventListener('click', () => press(i));
       area.appendChild(t);
       return t;
@@ -138,7 +146,11 @@ export const mountMahjong: MountGame = (host, ctx) => {
       const gone = s.gone[i];
       t.classList.toggle('gone', gone);
       t.classList.toggle('sel', i === sel);
+      const lit = i === sel || (!!hintPair && hintPair.includes(i));
       t.classList.toggle('hint', !!hintPair && hintPair.includes(i));
+      // A selected or hinted tile comes to the front of its layer so its highlight ring shows all round.
+      t.style.zIndex = String(baseZ(L.pos[i]) + (lit ? 1000 : 0));
+      t.classList.toggle('dim', dim && !gone && !M.isFree(L, s, i));
       if (t.dataset.face !== s.face[i]) { t.dataset.face = s.face[i]; t.innerHTML = faceHtml(s.face[i]); }
       t.tabIndex = gone ? -1 : 0;
       t.setAttribute('aria-label', `${faceName(s.face[i])}${M.isFree(L, s, i) ? '' : ', blocked'}`);

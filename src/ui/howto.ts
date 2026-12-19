@@ -77,7 +77,7 @@ const HOWTO: Record<string, HowTo> = {
       'Any flower matches any other flower, and any season matches any other season. Other tiles must match exactly.',
       'Stuck? Shuffle rearranges the tiles left, and every board can still be cleared.',
     ],
-    tips: ['Clear the tall middle stack and the ends of long rows early.', 'If two pairs of the same tile are free, think about which pair frees more tiles.', 'On a phone, pick a smaller layout from the ⋯ menu for bigger tiles: Totem, Lantern or Twin Towers held upright, Bridge or Twin Pyramids held sideways.'],
+    tips: ['Clear the tall middle stack and the ends of long rows early.', 'If two pairs of the same tile are free, think about which pair frees more tiles.', 'A tile with its orange side showing has open space next to it. To grey out the tiles you can’t take, choose Dimmed under Blocked tiles in the game options.', 'On a phone, pick a smaller layout from the ⋯ menu for bigger tiles: Totem, Lantern or Twin Towers held upright, Bridge or Twin Pyramids held sideways.'],
   },
 };
 

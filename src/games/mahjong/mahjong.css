@@ -1,7 +1,9 @@
-/* Mahjong tiles: paper face, charcoal outline, tomato side and charcoal base for depth. */
+/* Mahjong tiles: paper face, charcoal outline, tomato side and charcoal base for depth.
+   Tiles in a row touch, and each tile is drawn over the one to its left and the one above it,
+   so a side only shows where nothing sits next to it: an edge means open space, as on a real table. */
 .mj-board { position: relative; }
 .mj-tile {
-  position: absolute; width: 56px; height: 76px; box-sizing: border-box; background: var(--paper);
+  position: absolute; width: 58px; height: 78px; box-sizing: border-box; background: var(--paper);
   border: 2px solid var(--charcoal); border-radius: 9px; display: flex; align-items: center; justify-content: center;
   box-shadow: 3px 4px 0 var(--tomato), 5px 7px 0 var(--charcoal); cursor: pointer; padding: 0;
   transition: opacity var(--dur), transform var(--dur), box-shadow var(--dur);
@@ -13,6 +15,9 @@
 .mj-tile.gone { opacity: 0; transform: scale(.85) translateY(-10px); pointer-events: none; }
 .mj-tile.blocked-shake { animation: mj-shake .3s; }
 .mj-tile:focus-visible { outline: 3px solid var(--charcoal); outline-offset: 3px; }
+/* Optional: blocked tiles greyed so the free ones stand out. */
+.mj-tile.dim { background: #DED6C4; }
+.mj-tile.dim > * { opacity: .45; }
 @keyframes mj-pulse { 50% { transform: translateY(-3px); } }
 @keyframes mj-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .reduce-motion .mj-tile.hint, .reduce-motion .mj-tile.blocked-shake { animation: none; }
