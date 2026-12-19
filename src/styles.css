@@ -52,6 +52,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
 /* dvh follows the browser's own bars (Firefox keeps its address bar at the bottom), so nothing hides behind them. */
 #app { height: 100%; height: 100dvh; }
+/* A cream strip behind the phone's status bar, so pages that scroll never slide under the clock and battery.
+   It has no height in an ordinary browser tab. */
+body::before {
+  content: ''; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px);
+  background: var(--cream); z-index: 45; pointer-events: none;
+}
 
 .deco { position: absolute; pointer-events: none; }
 .deco-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -190,7 +196,8 @@ button.chip::after { content: ''; position: absolute; inset: -8px -4px; } /* big
 @media (orientation: landscape) and (max-height: 520px) {
   .shell.desktop {
     flex-direction: row-reverse; gap: 10px;
-    padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+    /* Room for the phone's status bar (clock, battery) along the top, and any camera notch at the sides. */
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
   .shell.desktop .topbar {
     flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 10px;
