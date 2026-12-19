@@ -93,10 +93,15 @@ These are the choices made while building the first version. Some came from the 
 | 55 | The website and the app keep separate saves and stats. | Android keeps each app's storage apart from the browser's. |
 | 56 | The app takes the size of the phone's own bars from Android (Capacitor's injected --safe-area-inset-* values), falling back to the browser's env() values on the website. | On a Galaxy S9 with on-screen Back/Home buttons, env() reported nothing, so those buttons covered the app's bottom row (a tap on Mahjong's Zoom hit Back). |
 | 57 | FreeCell explains a refused run move: how long the run is, how many cards can move now, and that emptying a free cell or column allows more. | Testers took the run limit for a bug. |
+| 58 | Mahjong has five more layouts sized for phones: Totem (96 tiles), Lantern (84) and Twin Towers (88) are 7 tiles wide by 8 tall, for a phone held upright; Bridge (104, 14 by 5) and Twin Pyramids (140, 13 by 5) are for a phone held sideways. On a Galaxy S9 their tiles are about 45 px and 38 px wide, against 22 to 25 px for the Turtle. | Testers found the Turtle's tiles too small on a phone. Every deal on every layout can be cleared, as before. |
+| 59 | The player picks the layout from the options (the chip on a computer, the menu on a phone); Turtle stays the default and nothing switches by itself. Each layout keeps its own game in progress, so switching is not a loss, and best times are kept per layout. | An automatic switch would hide a Turtle game already under way. |
+| 60 | Layouts smaller than 144 tiles use a random set of whole groups of four faces. Turtle deals are exactly the same as before. | Keeps each face in fours, and keeps saved games and seeds working. |
+| 61 | The Mahjong daily uses the player's chosen layout, and the launcher banner names it. Zoom is shown only for the wide layouts (Turtle, Bridge, Twin Pyramids) on a phone held upright. | The daily is played on the player's own device, so it should be comfortable there; the phone layouts don't need Zoom. |
+| 62 | On a computer, when the window is too narrow for the title, stats and buttons on one line, the buttons move to a second line. | They used to slide under the stats (Mahjong at about 1280 px wide with a long layout name, and every game near 1024 px). |
 
 ## Known issues to check on real devices
 
-- Mahjong on a phone held upright: the whole Turtle board fits but tiles are small (about 23 px wide), as in the phone artboard. Held sideways they are about 29 px (see 47), and upright there is a Zoom button (see 50).
+- Mahjong on a phone held upright: the whole Turtle board fits but tiles are small (about 23 px wide), as in the phone artboard. Held sideways they are about 29 px (see 47), and upright there is a Zoom button (see 50). The phone layouts (see 58) need checking on real phones.
 - Spider on a phone uses small cards (from the artboard's sizes). Check whether they're easy enough to tap.
 - Long-press to flag in Minesweeper and drag-painting in Nonograms need checking on a real touch screen.
 - Klondike Draw 3 deals can be unwinnable (see 22).

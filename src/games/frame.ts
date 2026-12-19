@@ -19,7 +19,8 @@ export interface FrameOptions<S> {
   variant: string;
   /** Save slot suffix, e.g. "-p" so phone and desktop boards of different sizes keep separate games. */
   slotSuffix?: string;
-  variants?: { heading: string; options: { label: string; active: boolean; apply: () => void }[] }[];
+  /** keep: switching keeps the current game saved (its own save slot), so no "counts as a loss" check. */
+  variants?: { heading: string; options: { label: string; active: boolean; keep?: boolean; apply: () => void }[] }[];
   menu?: { label: string; icon?: string; onClick: () => void }[];
   statDefs: { key: string; label: string }[];
   /** Actions before the standard ones (e.g. Undo), and the game-specific ones. */
@@ -56,7 +57,7 @@ export function createFrame<S>(host: HTMLElement, ctx: GameContext, o: FrameOpti
 
   const variants: { heading: string; options: SheetOption[] }[] = (o.variants ?? []).map((g) => ({
     heading: g.heading,
-    options: g.options.map((op) => ({ label: op.label, active: op.active, onClick: () => confirmNew(op.apply) })),
+    options: g.options.map((op) => ({ label: op.label, active: op.active, onClick: () => (op.keep ? op.apply() : confirmNew(op.apply)) })),
   }));
   if (o.menu?.length) variants.push({ heading: 'This game', options: o.menu.map((m) => ({ label: m.label, icon: m.icon ? icon(m.icon) : '', onClick: m.onClick })) });
 

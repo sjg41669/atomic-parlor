@@ -44,6 +44,7 @@ const VARIANT_NAMES: Record<string, string> = {
   draw1: 'Draw 1', draw3: 'Draw 3', suits1: '1 suit', suits2: '2 suits', suits4: '4 suits', daily: 'Daily',
   easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', 'easy-p': 'Easy (phone)', 'medium-p': 'Medium (phone)', 'hard-p': 'Hard (phone)',
   pack: '10 × 10', small: '5 × 5', large: '15 × 15', turtle: 'Turtle', standard: 'Standard',
+  totem: 'Totem', lantern: 'Lantern', towers: 'Twin Towers', bridge: 'Bridge', pyramids: 'Twin Pyramids',
 };
 const vName = (v: string) => VARIANT_NAMES[v] ?? v.replace(/^./, (c) => c.toUpperCase());
 

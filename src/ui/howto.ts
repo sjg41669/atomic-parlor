@@ -70,14 +70,14 @@ const HOWTO: Record<string, HowTo> = {
     tips: ['Look for a number that can only fit in one place in a row, column or box.', 'Easy puzzles need only those steps; harder ones need notes.'],
   },
   mahjong: {
-    goal: 'Clear all 144 tiles from the board by removing matching pairs.',
+    goal: 'Clear every tile from the board by removing matching pairs.',
     steps: [
       'Tap two matching tiles to remove them.',
       'A tile can only be taken when it’s free: nothing on top of it, and its left or right side is open.',
       'Any flower matches any other flower, and any season matches any other season. Other tiles must match exactly.',
       'Stuck? Shuffle rearranges the tiles left, and every board can still be cleared.',
     ],
-    tips: ['Clear the tall middle stack and the ends of long rows early.', 'If two pairs of the same tile are free, think about which pair frees more tiles.', 'On a phone, turn it sideways for bigger tiles.'],
+    tips: ['Clear the tall middle stack and the ends of long rows early.', 'If two pairs of the same tile are free, think about which pair frees more tiles.', 'On a phone, pick a smaller layout from the ⋯ menu for bigger tiles: Totem, Lantern or Twin Towers held upright, Bridge or Twin Pyramids held sideways.'],
   },
 };
 

@@ -1,5 +1,6 @@
 import { createFrame } from '../frame';
 import * as M from './mahjong-rules';
+import { LAYOUTS, isLayoutId, type LayoutId } from './mahjong-layouts';
 import { fitBoard } from '../../ui/shell';
 import { sfx } from '../../core/sound';
 import { formatTime } from '../../core/dates';
@@ -13,8 +14,12 @@ import type { MountGame } from '../types';
 const TW = 58, TH = 78; // step between tiles (tile is 56 × 76)
 const LX = -5, LY = -7; // shift per layer, so stacks read as raised
 const PAD = 18;
-const BOARD_W = 15 * TW + PAD * 2;
-const BOARD_H = 8 * TH + PAD * 2;
+
+/** The layout the player last chose (Turtle until they pick another). */
+export function chosenLayout(): LayoutId {
+  const v = pref('mahjong.layout', 'turtle');
+  return isLayoutId(v) ? v : 'turtle';
+}
 
 const DOT_COLOURS = [C.teal, C.tomato];
 const FLOWER_CENTRES = [C.tomato, C.teal, C.charcoal, C.deepTeal];
@@ -56,6 +61,14 @@ export function faceHtml(f: string): string {
 
 export const mountMahjong: MountGame = (host, ctx) => {
   const phone = ctx.phone;
+  const layoutId = chosenLayout();
+  const L = M.getLayout(layoutId);
+  const info = LAYOUTS.find((l) => l.id === layoutId)!;
+  const BOARD_W = L.cols * TW + PAD * 2;
+  const BOARD_H = L.rows * TH + PAD * 2;
+  // Zoom helps only the wide boards on a phone held upright.
+  const canZoom = phone && L.cols > 9;
+  const choose = (id: LayoutId) => () => { setPref('mahjong.layout', id); ctx.reload(); };
   let sel = -1;
   let hintPair: [number, number] | null = null;
   let hintTimer = 0;
@@ -64,21 +77,26 @@ export const mountMahjong: MountGame = (host, ctx) => {
   const frame = createFrame<M.MState>(host, ctx, {
     game: 'mahjong',
     title: 'Mahjong',
-    chip: 'Turtle',
-    kicker: 'Mahjong · Turtle',
-    variant: 'turtle',
+    chip: info.name,
+    kicker: `Mahjong · ${info.name}`,
+    variant: layoutId,
+    // Each layout keeps its own game in progress, so switching back picks up where you left off.
+    slotSuffix: layoutId === 'turtle' ? '' : `-${layoutId}`,
+    variants: [{ heading: 'Layout', options: LAYOUTS.map((l) => ({
+      label: `${l.name} · ${l.note}`, active: l.id === layoutId, keep: true, apply: choose(l.id),
+    })) }],
     statDefs: [{ key: 'left', label: 'Tiles left' }, { key: 'pairs', label: 'Open pairs' }, { key: 'time', label: 'Time' }],
     actions: ({ newGame }) => [
       { id: 'undo', label: 'Undo', icon: 'undo', onClick: () => undo() },
       { id: 'shuffle', label: 'Shuffle', icon: 'shuffle', onClick: () => doShuffle() },
       { id: 'hint', label: 'Hint', icon: 'hint', onClick: () => showHint() },
-      ...(phone ? [{ id: 'zoom', label: 'Zoom', icon: 'zoom', desktop: false, onClick: () => setZoom(!zoomed) }] : []),
+      ...(canZoom ? [{ id: 'zoom', label: 'Zoom', icon: 'zoom', desktop: false, onClick: () => setZoom(!zoomed) }] : []),
       { ...newGame, toolbar: false },
     ],
-    create: (seed) => M.deal(seed),
-    validate: (s) => Array.isArray(s?.face) && s.face.length === M.COUNT,
+    create: (seed) => M.deal(L, seed),
+    validate: (s) => Array.isArray(s?.face) && s.face.length === L.pos.length,
     isWon: M.isWon,
-    stats: (s) => ({ left: String(M.tilesLeft(s)), pairs: String(M.openPairs(s).length) }),
+    stats: (s) => ({ left: String(M.tilesLeft(s)), pairs: String(M.openPairs(L, s).length) }),
     winStats: (s, secs) => [
       { label: 'Time', value: formatTime(secs) },
       { label: 'Shuffles', value: String(s.shuffles) },
@@ -101,7 +119,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
 
   function build() {
     area.innerHTML = '';
-    tiles = M.LAYOUT.map((p, i) => {
+    tiles = L.pos.map((p, i) => {
       const t = h('button', { type: 'button', class: `mj-tile${p.z ? ' up' : ''}` }) as HTMLButtonElement;
       t.style.left = `${PAD + (p.x / 2) * TW + p.z * LX}px`;
       t.style.top = `${PAD + (p.y / 2) * TH + p.z * LY}px`;
@@ -123,7 +141,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
       t.classList.toggle('hint', !!hintPair && hintPair.includes(i));
       if (t.dataset.face !== s.face[i]) { t.dataset.face = s.face[i]; t.innerHTML = faceHtml(s.face[i]); }
       t.tabIndex = gone ? -1 : 0;
-      t.setAttribute('aria-label', `${faceName(s.face[i])}${M.isFree(s, i) ? '' : ', blocked'}`);
+      t.setAttribute('aria-label', `${faceName(s.face[i])}${M.isFree(L, s, i) ? '' : ', blocked'}`);
       t.setAttribute('aria-pressed', String(i === sel));
     });
   }
@@ -132,7 +150,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
     const s = session.state;
     if (session.won || s.gone[i]) return;
     clearHint();
-    if (!M.isFree(s, i)) {
+    if (!M.isFree(L, s, i)) {
       sfx.bad();
       const t = tiles[i];
       t.classList.remove('blocked-shake');
@@ -143,7 +161,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
     }
     if (sel === i) { sel = -1; refresh(); return; }
     if (sel >= 0 && M.matches(s.face[sel], s.face[i])) {
-      const n = M.remove(s, sel, i)!;
+      const n = M.remove(L, s, sel, i)!;
       sel = -1;
       session.commit(n);
       if (!session.won) sfx.good();
@@ -164,7 +182,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
   function doShuffle() {
     if (session.won) return;
     clearHint();
-    const n = M.reshuffle(session.state, Date.now());
+    const n = M.reshuffle(L, session.state, Date.now());
     if (!n) { shell.setMessage('These tiles cannot be rearranged into a winnable board. Try Undo.'); return; }
     sel = -1;
     stuckShown = false;
@@ -181,7 +199,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
 
   function showHint() {
     if (session.won) return;
-    const p = M.hint(session.state);
+    const p = M.hint(L, session.state);
     clearHint();
     if (!p) { checkStuck(true); return; }
     hintPair = p;
@@ -193,7 +211,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
 
   function checkStuck(force = false) {
     const s = session.state;
-    if (session.won || M.isWon(s) || M.openPairs(s).length) return;
+    if (session.won || M.isWon(s) || M.openPairs(L, s).length) return;
     if (stuckShown && !force) return;
     stuckShown = true;
     window.setTimeout(() => {
@@ -236,7 +254,7 @@ export const mountMahjong: MountGame = (host, ctx) => {
     wrap.scrollLeft = (w - W) / 2;
     stopFit = () => {};
   }
-  if (phone && pref('mahjong.zoom', 0)) requestAnimationFrame(() => setZoom(true));
+  if (canZoom && pref('mahjong.zoom', 0)) requestAnimationFrame(() => setZoom(true));
 
   devHook('mj', { session });
   return () => {

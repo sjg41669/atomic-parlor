@@ -8,6 +8,8 @@ import { dailyRecord } from '../core/stats';
 import { load } from '../core/storage';
 import { TILE_ICONS, tintHtml } from './tile-icons';
 import { formatTime } from '../core/dates';
+import { pref } from '../core/settings';
+import { LAYOUTS, isLayoutId, layoutName } from '../games/mahjong/mahjong-layouts';
 
 export interface LauncherNav {
   play: (id: GameId) => void;
@@ -21,8 +23,15 @@ const subtitle = (size: number) =>
   `<div class="ap-sub" style="font-size:${size}px">Cards ${twinkle(size - 3, C.tomato)} Tiles ${twinkle(size - 3, C.mustard)} Logic</div>`;
 
 function inProgress(id: GameId): boolean {
-  // Minesweeper keeps a separate phone board ("-p"), so check both slots.
-  return [`game:${id}`, `game:${id}-p`].some((k) => !!load<{ started?: boolean } | null>(k, null)?.started);
+  // Minesweeper keeps a separate phone board ("-p") and Mahjong one game per layout, so check every slot.
+  const suffixes = ['', '-p', ...LAYOUTS.map((l) => `-${l.id}`)];
+  return suffixes.map((x) => `game:${id}${x}`).some((k) => !!load<{ started?: boolean } | null>(k, null)?.started);
+}
+
+/** The Mahjong daily uses the layout the player last chose. */
+function mahjongDailyLabel(): string {
+  const v = pref('mahjong.layout', 'turtle');
+  return `Mahjong, ${layoutName(isLayoutId(v) ? v : 'turtle')} layout`;
 }
 
 export function mountLauncher(host: HTMLElement, phone: boolean, nav: LauncherNav): () => void {
@@ -61,7 +70,8 @@ export function mountLauncher(host: HTMLElement, phone: boolean, nav: LauncherNa
 
   // Daily challenge banner — the one bold moment on this screen.
   const banner = h('section', { class: 'l-banner', 'aria-label': 'Daily challenge' });
-  const label = phone ? info.dailyLabel.replace(', ', ' · ').replace(' layout', '') : info.dailyLabel;
+  const dailyLabel = today.game === 'mahjong' ? mahjongDailyLabel() : info.dailyLabel;
+  const label = phone ? dailyLabel.replace(', ', ' · ').replace(' layout', '') : dailyLabel;
   const solvedLine = rec?.solved
     ? `Solved in ${formatTime(rec.seconds ?? 0)}. Daily streak: ${streak} ${streak === 1 ? 'day' : 'days'}.`
     : streak > 0 ? `Daily streak: ${streak} ${streak === 1 ? 'day' : 'days'}. Keep it going!` : 'A new puzzle in a different game every day.';
