@@ -4,3 +4,7 @@ dist
 .DS_Store
 design-ref
 Atomic Parlor build handoff.md
+
+# Local downloads of built app files
+*downloads/
+*.apk

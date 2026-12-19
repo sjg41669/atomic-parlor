@@ -29,6 +29,21 @@ describe('FreeCell', () => {
   });
 });
 
+describe('FreeCell run limit message', () => {
+  it('explains a run that is too long and stays quiet otherwise', () => {
+    const s = F.deal(1);
+    let id = 900;
+    const c = (rank: number, suit: any) => ({ id: id++, rank, suit, up: true });
+    // The user's report: 2 free cells, no empty columns, a 5-card run 6-5-4-3-2.
+    s.cells = [c(9, 'H'), c(13, 'C'), null, null];
+    s.tab[3] = [c(10, 'D'), c(6, 'S'), c(5, 'H'), c(4, 'C'), c(3, 'H'), c(2, 'C')];
+    expect(F.canPick(s, 't3', 1)).toBe(false);
+    expect(F.pickBlocked(s, 't3', 1)).toMatch(/5 cards.*2 empty free cells.*only 3/);
+    expect(F.pickBlocked(s, 't3', 3)).toBeNull(); // 3 cards fit
+    expect(F.pickBlocked(s, 't3', 0)).toBeNull(); // not a run at all
+  });
+});
+
 describe('Spider', () => {
   it('deals 54 + 50 cards for every suit count', () => {
     for (const n of [1, 2, 4] as const) {

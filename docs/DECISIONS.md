@@ -91,6 +91,8 @@ These are the choices made while building the first version. Some came from the 
 | 53 | Android app: the web code wrapped with Capacitor, app ID io.github.sjg41669.atomicparlor, sideloaded for now. GitHub builds and signs it, because this PC has no Android tools. The signing key lives outside the repo (with a password file) and as two repo secrets. | Installing through Firefox was too fiddly; the same key lets a later Play Store version update sideloaded copies. |
 | 54 | In the app, the phone's Back button closes an open menu first, then goes back a screen, then leaves the app from the launcher. The offline helper is skipped, since the app carries its files. | Matches how Android apps behave. |
 | 55 | The website and the app keep separate saves and stats. | Android keeps each app's storage apart from the browser's. |
+| 56 | The app takes the size of the phone's own bars from Android (Capacitor's injected --safe-area-inset-* values), falling back to the browser's env() values on the website. | On a Galaxy S9 with on-screen Back/Home buttons, env() reported nothing, so those buttons covered the app's bottom row (a tap on Mahjong's Zoom hit Back). |
+| 57 | FreeCell explains a refused run move: how long the run is, how many cards can move now, and that emptying a free cell or column allows more. | Testers took the run limit for a bug. |
 
 ## Known issues to check on real devices
 

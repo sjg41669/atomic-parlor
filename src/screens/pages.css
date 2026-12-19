@@ -69,7 +69,7 @@
 .ap-swatches span { width: 40px; height: 40px; border-radius: 50%; border: var(--border); }
 
 /* Phone */
-.ap-page.phone .ap-page-inner { padding: calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); gap: 16px; }
+.ap-page.phone .ap-page-inner { padding: calc(12px + var(--sa-top)) 16px calc(28px + var(--sa-bottom)); gap: 16px; }
 .ap-page.phone .ap-page-head { gap: 4px; margin-left: -8px; }
 .ap-page.phone .ap-page-head h1 { font-size: 28px; gap: 8px; }
 .ap-page.phone .ap-panel { padding: 16px; border-radius: 20px; }

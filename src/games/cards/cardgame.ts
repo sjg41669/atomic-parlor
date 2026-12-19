@@ -46,6 +46,8 @@ export interface CardRules<S> {
   layout(phone: boolean): CardLayout;
   piles(s: S, phone: boolean, maxY: number): PileSpec[];
   canPick(s: S, pile: string, index: number): boolean;
+  /** A message explaining why a pick was refused, if there is a simple reason. */
+  pickBlocked?(s: S, pile: string, index: number): string | null;
   move(s: S, from: string, index: number, to: string): S | null;
   /** Taps that aren't moves (stock). Return the new state or null. */
   tapPile?(s: S, pile: string, index: number): S | null;
@@ -207,7 +209,11 @@ export function mountCardGame<S>(host: HTMLElement, ctx: GameContext, rules: Car
       }
     }
     if (index < 0 || !rules.canPick(s, pile, index)) {
-      if (index >= 0) sfx.bad();
+      if (index >= 0) {
+        sfx.bad();
+        const why = rules.pickBlocked?.(s, pile, index);
+        if (why) shell.setMessage(why);
+      }
       return;
     }
     if (settings().tapToMove) {

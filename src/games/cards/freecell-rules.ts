@@ -66,6 +66,19 @@ export function maxMovable(s: FState, toEmptyColumn: boolean): number {
   return (freeCells + 1) * 2 ** Math.max(0, emptyCols);
 }
 
+/** Why a run can't be picked up, when the only problem is its length (otherwise null). */
+export function pickBlocked(s: FState, id: string, index: number): string | null {
+  if (id[0] !== 't') return null;
+  const run = pile(s, id).slice(index);
+  const max = maxMovable(s, false);
+  if (run.length < 2 || !isRun(run) || run.length <= max) return null;
+  const free = s.cells.filter((c) => !c).length;
+  const empty = s.tab.filter((t) => !t.length).length;
+  const cells = `${free} empty free cell${free === 1 ? '' : 's'}`;
+  const cols = empty ? ` and ${empty} empty column${empty === 1 ? '' : 's'}` : '';
+  return `That run is ${run.length} cards, but with ${cells}${cols} you can move only ${max} at a time. Empty a free cell or a column to move more.`;
+}
+
 export function canPick(s: FState, id: string, index: number): boolean {
   const p = pile(s, id);
   if (index < 0 || index >= p.length) return false;

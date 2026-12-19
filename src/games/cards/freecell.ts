@@ -49,6 +49,7 @@ export const mountFreeCell: MountGame = (host, ctx) => {
       return out;
     },
     canPick: F.canPick,
+    pickBlocked: F.pickBlocked,
     move: F.move,
     autoTarget: F.autoTarget,
     autoStep: F.autoStep,
